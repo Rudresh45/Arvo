@@ -27,6 +27,6 @@ Machine-checked by `spikes/m0/tests/test_m0_008_validators.py` (zero forward req
 - **`m3_distribution`:** `quotations`, `quotation_items`, `sales_orders`, `sales_order_items`, `stock_reservations`, `deliveries`, `delivery_items`, `purchase_orders`, `purchase_order_items`, `goods_receipts`, `goods_receipt_items`, `invoices`, `supplier_bills`, `open_items`, `payments`, `payment_allocations`
 - **`m4_tax_and_documents`:** `tax_registrations`, `tax_codes`, `document_sequences`, `documents`, `document_versions`
 
-## 3. Excluded Deferred (`L`) Tables (Do Not Migrate in V1)
+## 3. Excluded Deferred (`L` / Optional) Tables (Do Not Migrate in V1)
 
-`departments`, `custom_entities`, `custom_records`, `product_barcodes`, `stock_batches`, `stock_batch_balances`, `recurring_journal_templates`, `bank_statements`, `bank_statement_lines`, `approval_workflows`, `webhook_endpoints`, `webhook_deliveries`, `pos_shifts`.
+`ai_action_requests`, `ai_conversations`, `ai_messages`, `automation_rules`, `automation_runs`, `custom_entities`, `custom_records`, `departments`, `document_access_grants`, `document_chunks`, `plans`, `product_barcodes`, `stock_batch_balances`, `stock_batches`, `subscriptions`, `usage_records`.

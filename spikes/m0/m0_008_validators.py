@@ -3,19 +3,22 @@ from __future__ import annotations
 
 DEFERRED_TABLES: frozenset[str] = frozenset(
     {
-        "departments",
+        "ai_action_requests",
+        "ai_conversations",
+        "ai_messages",
+        "automation_rules",
+        "automation_runs",
         "custom_entities",
         "custom_records",
+        "departments",
+        "document_access_grants",
+        "document_chunks",
+        "plans",
         "product_barcodes",
-        "stock_batches",
         "stock_batch_balances",
-        "recurring_journal_templates",
-        "bank_statements",
-        "bank_statement_lines",
-        "approval_workflows",
-        "webhook_endpoints",
-        "webhook_deliveries",
-        "pos_shifts",
+        "stock_batches",
+        "subscriptions",
+        "usage_records",
     }
 )
 
