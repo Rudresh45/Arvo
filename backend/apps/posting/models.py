@@ -186,3 +186,119 @@ class DurableJob(TenantScopedModel):
                 name="djob_pending_poll_idx",
             ),
         ]
+
+
+class PostingSourceLink(TenantScopedModel):
+    posting = models.ForeignKey(PostingRecord, on_delete=models.PROTECT, related_name="source_links")
+    goods_receipt = models.ForeignKey(
+        "procurement.GoodsReceipt",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="posting_source_links",
+    )
+    delivery = models.ForeignKey(
+        "sales.Delivery",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="posting_source_links",
+    )
+    invoice = models.ForeignKey(
+        "finance.Invoice",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="posting_source_links",
+    )
+    supplier_bill = models.ForeignKey(
+        "finance.SupplierBill",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="posting_source_links",
+    )
+    payment = models.ForeignKey(
+        "finance.Payment",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="posting_source_links",
+    )
+    payment_allocation = models.ForeignKey(
+        "finance.PaymentAllocation",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="posting_source_links",
+    )
+    open_item_adjustment = models.ForeignKey(
+        "finance.OpenItemAdjustment",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="posting_source_links",
+    )
+    credit_note = models.ForeignKey(
+        "finance.CreditNote",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="posting_source_links",
+    )
+    purchase_return = models.ForeignKey(
+        "procurement.PurchaseReturn",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="posting_source_links",
+    )
+    sales_return = models.ForeignKey(
+        "sales.SalesReturn",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="posting_source_links",
+    )
+    purchase_debit_note = models.ForeignKey(
+        "finance.PurchaseDebitNote",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="posting_source_links",
+    )
+    transfer = models.ForeignKey(
+        "inventory.StockTransfer",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="posting_source_links",
+    )
+    stock_count = models.ForeignKey(
+        "inventory.StockCount",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="posting_source_links",
+    )
+    stock_adjustment = models.ForeignKey(
+        "inventory.StockAdjustment",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="posting_source_links",
+    )
+    import_batch = models.ForeignKey(
+        "masters.ImportBatch",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="posting_source_links",
+    )
+    source_action = models.CharField(max_length=32)
+
+    class Meta:
+        db_table = "posting_source_links"
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(fields=["organization", "id"], name="pslink_org_id_uniq"),
+        ]

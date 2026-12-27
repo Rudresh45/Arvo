@@ -54,3 +54,69 @@ class DocumentVersion(TenantScopedModel):
                 name="docv_org_doc_ver_uniq",
             ),
         ]
+
+
+class DocumentLink(TenantScopedModel):
+    document = models.ForeignKey(Document, on_delete=models.PROTECT, related_name="links")
+    invoice = models.ForeignKey(
+        "finance.Invoice",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="document_links",
+    )
+    supplier_bill = models.ForeignKey(
+        "finance.SupplierBill",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="document_links",
+    )
+    sales_order = models.ForeignKey(
+        "sales.SalesOrder",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="document_links",
+    )
+    purchase_order = models.ForeignKey(
+        "procurement.PurchaseOrder",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="document_links",
+    )
+    delivery = models.ForeignKey(
+        "sales.Delivery",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="document_links",
+    )
+    goods_receipt = models.ForeignKey(
+        "procurement.GoodsReceipt",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="document_links",
+    )
+    customer = models.ForeignKey(
+        "masters.Customer",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="document_links",
+    )
+    supplier = models.ForeignKey(
+        "masters.Supplier",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="document_links",
+    )
+
+    class Meta:
+        db_table = "document_links"
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(fields=["organization", "id"], name="dlink_org_id_uniq"),
+        ]

@@ -174,3 +174,76 @@ class TaxReportingExport(TenantScopedModel):
         constraints: ClassVar[list[models.BaseConstraint]] = [
             models.CheckConstraint(condition=Q(from_date__lte=F("to_date")), name="tax_exp_valid_dates"),
         ]
+
+
+class DocumentTaxComponent(TenantScopedModel):
+    invoice_item = models.ForeignKey(
+        "finance.InvoiceItem",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="tax_components",
+    )
+    supplier_bill_item = models.ForeignKey(
+        "finance.SupplierBillItem",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="tax_components",
+    )
+    credit_note_item = models.ForeignKey(
+        "finance.CreditNoteItem",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="tax_components",
+    )
+    debit_note_item = models.ForeignKey(
+        "finance.PurchaseDebitNoteItem",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="tax_components",
+    )
+    tax_rate = models.ForeignKey(
+        TaxRate,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="document_components",
+    )
+    component = models.CharField(max_length=24)
+    taxable_base = models.DecimalField(max_digits=20, decimal_places=2)
+    rate = models.DecimalField(max_digits=8, decimal_places=4)
+    tax_amount = models.DecimalField(max_digits=20, decimal_places=2)
+    tax_treatment = models.CharField(max_length=32)
+
+    class Meta:
+        db_table = "document_tax_components"
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(fields=["organization", "id"], name="dtax_org_id_uniq"),
+            models.UniqueConstraint(
+                fields=["organization", "invoice_item", "component"],
+                condition=Q(invoice_item__isnull=False),
+                name="dtax_invi_comp_uniq",
+            ),
+            models.UniqueConstraint(
+                fields=["organization", "supplier_bill_item", "component"],
+                condition=Q(supplier_bill_item__isnull=False),
+                name="dtax_sbilli_comp_uniq",
+            ),
+            models.UniqueConstraint(
+                fields=["organization", "credit_note_item", "component"],
+                condition=Q(credit_note_item__isnull=False),
+                name="dtax_cni_comp_uniq",
+            ),
+            models.UniqueConstraint(
+                fields=["organization", "debit_note_item", "component"],
+                condition=Q(debit_note_item__isnull=False),
+                name="dtax_pdni_comp_uniq",
+            ),
+            models.CheckConstraint(
+                condition=Q(rate__gte=0) & Q(taxable_base__gte=0) & Q(tax_amount__gte=0),
+                name="dtax_non_neg_amounts",
+            ),
+        ]
