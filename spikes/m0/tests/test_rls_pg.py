@@ -89,7 +89,7 @@ def test_spike_roles_are_unprivileged_and_non_owners(rls_data: dict[str, object]
     with psycopg.connect(MIGRATOR_DSN) as conn, conn.cursor() as cur:
         cur.execute(
             """
-            SELECT rolname, rolsuper, rolbypassrls
+            SELECT rolname, rolsuper, rolbypassrls, rolcanlogin
             FROM pg_roles
             WHERE rolname IN (
                 'arvo_spike_runtime',
@@ -102,7 +102,25 @@ def test_spike_roles_are_unprivileged_and_non_owners(rls_data: dict[str, object]
         )
         rows = cur.fetchall()
         assert len(rows) == 4
-        assert all(not rolsuper and not rolbypassrls for _, rolsuper, rolbypassrls in rows)
+        assert all(not rolsuper and not rolbypassrls for _, rolsuper, rolbypassrls, _ in rows)
+        fn_owner_row = next(r for r in rows if r[0] == "arvo_spike_fn_owner")
+        assert fn_owner_row[3] is False
+
+        cur.execute(
+            """
+            SELECT proname, pg_get_userbyid(proowner), prosecdef
+            FROM pg_proc p
+            JOIN pg_namespace n ON n.oid = p.pronamespace
+            WHERE n.nspname = 'spike_rls'
+              AND p.proname IN ('resolve_user_memberships', 'claim_due_jobs')
+            ORDER BY proname
+            """
+        )
+        proc_rows = cur.fetchall()
+        assert proc_rows == [
+            ("claim_due_jobs", "arvo_spike_fn_owner", True),
+            ("resolve_user_memberships", "arvo_spike_fn_owner", True),
+        ]
 
         cur.execute(
             """
@@ -119,12 +137,20 @@ def test_spike_roles_are_unprivileged_and_non_owners(rls_data: dict[str, object]
         )
         assert cur.fetchone()[0] == 0
 
+        for table in ("branches", "warehouses"):
+            cur.execute(
+                "SELECT has_table_privilege('arvo_spike_fn_owner', %s, 'SELECT')",
+                (f"spike_rls.{table}",),
+            )
+            assert cur.fetchone()[0] is False
+
 
 def test_runtime_role_fails_closed_without_or_empty_context(rls_data: dict[str, object]) -> None:
     with psycopg.connect(RUNTIME_DSN) as conn, conn.cursor() as cur:
         for table in ("memberships", "branches", "warehouses", "durable_jobs"):
             cur.execute(f"SELECT COUNT(*) FROM spike_rls.{table}")
             assert cur.fetchone()[0] == 0
+        conn.rollback()
         with pytest.raises(errors.InsufficientPrivilege):
             cur.execute(
                 "INSERT INTO spike_rls.branches (id, organization_id, code, name) VALUES (%s, %s, 'X', 'X')",
@@ -135,6 +161,21 @@ def test_runtime_role_fails_closed_without_or_empty_context(rls_data: dict[str, 
             cur.execute(
                 "INSERT INTO spike_rls.memberships (id, organization_id, user_id, status) VALUES (%s, %s, %s, 'ACTIVE')",
                 (uuid4(), rls_data["org_a"], uuid4()),
+            )
+        conn.rollback()
+        with pytest.raises(errors.InsufficientPrivilege):
+            cur.execute(
+                "INSERT INTO spike_rls.warehouses (id, organization_id, branch_id, code) VALUES (%s, %s, %s, 'WX')",
+                (uuid4(), rls_data["org_a"], rls_data["br_a"]),
+            )
+        conn.rollback()
+        with pytest.raises(errors.InsufficientPrivilege):
+            cur.execute(
+                """
+                INSERT INTO spike_rls.durable_jobs (id, organization_id, job_type, status, next_run_at)
+                VALUES (%s, %s, 'email.send', 'PENDING', now())
+                """,
+                (uuid4(), rls_data["org_a"]),
             )
         conn.rollback()
         with conn.transaction():
@@ -189,7 +230,7 @@ def test_tenant_isolation_with_check_and_context_reset(rls_data: dict[str, objec
                 """,
                 (uuid4(), rls_data["org_a"], rls_data["br_b"]),
             )
-        with conn.cursor() as cur:
+        with conn.transaction(), conn.cursor() as cur:
             cur.execute("SELECT nullif(current_setting('app.organization_id', true), '')")
             assert cur.fetchone()[0] is None
             cur.execute("SELECT COUNT(*) FROM spike_rls.branches")
@@ -200,10 +241,14 @@ def test_tenant_isolation_with_check_and_context_reset(rls_data: dict[str, objec
                 "SELECT set_config('app.organization_id', %s, true)",
                 (str(rls_data["org_a"]),),
             )
+            cur.execute("SELECT nullif(current_setting('app.organization_id', true), '')")
+            assert cur.fetchone()[0] == str(rls_data["org_a"])
             raise _ForceRollback()
-        with conn.cursor() as cur:
+        with conn.transaction(), conn.cursor() as cur:
             cur.execute("SELECT nullif(current_setting('app.organization_id', true), '')")
             assert cur.fetchone()[0] is None
+            cur.execute("SELECT COUNT(*) FROM spike_rls.branches")
+            assert cur.fetchone()[0] == 0
 
 
 def test_cross_role_function_execute_denied(rls_data: dict[str, object]) -> None:
@@ -246,9 +291,14 @@ def test_dispatcher_validation_expired_lease_and_skip_locked(rls_data: dict[str,
         for bad_args in (
             (None, "worker-1", 60),
             (0, "worker-1", 60),
+            (-1, "worker-1", 60),
             (1, "   ", 60),
+            (1, "", 60),
+            (1, "\t\n", 60),
+            (1, "w" * 81, 60),
             (1, None, 60),
             (1, "worker-1", 0),
+            (1, "worker-1", -5),
             (1, "worker-1", 3601),
             (1, "worker-1", None),
         ):
@@ -285,9 +335,13 @@ def test_dispatcher_validation_expired_lease_and_skip_locked(rls_data: dict[str,
 
     with psycopg.connect(DISPATCHER_DSN) as conn, conn.transaction(), conn.cursor() as cur:
         cur.execute(
-            "SELECT job_id FROM spike_rls.claim_due_jobs(10, 'worker-reclaim', 60)"
+            "SELECT job_id FROM spike_rls.claim_due_jobs(150, 'worker-reclaim', 60)"
         )
         assert [r[0] for r in cur.fetchall()] == [rls_data["job_a"]]
+
+    with psycopg.connect(MIGRATOR_DSN) as conn, conn.transaction(), conn.cursor() as cur:
+        cur.execute("SELECT lease_owner FROM spike_rls.durable_jobs WHERE id = %s", (rls_data["job_a"],))
+        assert cur.fetchone()[0] == "worker-reclaim"
 
     with psycopg.connect(DISPATCHER_DSN) as conn, conn.cursor() as cur:
         with pytest.raises(errors.InsufficientPrivilege):

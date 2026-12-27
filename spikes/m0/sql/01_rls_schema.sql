@@ -55,12 +55,17 @@ CREATE TABLE spike_rls.durable_jobs (
     next_run_at timestamptz NOT NULL,
     lease_until timestamptz,
     lease_owner varchar(80),
-    UNIQUE (organization_id, id)
+    UNIQUE (organization_id, id),
+    CHECK (status <> 'LEASED' OR lease_until IS NOT NULL)
 );
 
-CREATE INDEX durable_jobs_poll_idx
-    ON spike_rls.durable_jobs (status, next_run_at, lease_until, id)
-    WHERE status IN ('PENDING', 'LEASED');
+CREATE INDEX durable_jobs_pending_idx
+    ON spike_rls.durable_jobs (next_run_at, id)
+    WHERE status = 'PENDING';
+
+CREATE INDEX durable_jobs_leased_idx
+    ON spike_rls.durable_jobs (lease_until, id)
+    WHERE status = 'LEASED';
 
 ALTER TABLE spike_rls.memberships ENABLE ROW LEVEL SECURITY;
 ALTER TABLE spike_rls.memberships FORCE ROW LEVEL SECURITY;
@@ -157,7 +162,7 @@ BEGIN
     IF p_limit IS NULL OR p_limit < 1 THEN
         RAISE EXCEPTION 'invalid_job_limit';
     END IF;
-    IF p_lease_owner IS NULL OR btrim(p_lease_owner) = '' THEN
+    IF p_lease_owner IS NULL OR btrim(p_lease_owner, E' \t\r\n') = '' OR char_length(p_lease_owner) > 80 THEN
         RAISE EXCEPTION 'invalid_lease_owner';
     END IF;
     IF p_lease_seconds IS NULL OR p_lease_seconds < 1 OR p_lease_seconds > 3600 THEN
@@ -184,10 +189,12 @@ BEGIN
 END;
 $$;
 
-ALTER FUNCTION spike_rls.resolve_user_memberships(uuid) OWNER TO arvo_spike_fn_owner;
-ALTER FUNCTION spike_rls.claim_due_jobs(integer, text, integer) OWNER TO arvo_spike_fn_owner;
-
 REVOKE ALL ON FUNCTION spike_rls.resolve_user_memberships(uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION spike_rls.claim_due_jobs(integer, text, integer) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION spike_rls.resolve_user_memberships(uuid) TO arvo_spike_bootstrap;
 GRANT EXECUTE ON FUNCTION spike_rls.claim_due_jobs(integer, text, integer) TO arvo_spike_dispatcher;
+
+GRANT CREATE ON SCHEMA spike_rls TO arvo_spike_fn_owner;
+ALTER FUNCTION spike_rls.resolve_user_memberships(uuid) OWNER TO arvo_spike_fn_owner;
+ALTER FUNCTION spike_rls.claim_due_jobs(integer, text, integer) OWNER TO arvo_spike_fn_owner;
+REVOKE CREATE ON SCHEMA spike_rls FROM arvo_spike_fn_owner;
