@@ -3,7 +3,8 @@ import json
 from types import SimpleNamespace
 
 from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
-from django.http import Http404
+from django.http import Http404, HttpResponse
+from django.middleware.csrf import CsrfViewMiddleware
 from django.test import RequestFactory
 from rest_framework import exceptions
 
@@ -65,6 +66,18 @@ def test_drf_validation_error_maps_field_errors_including_detail_field() -> None
     assert list_resp.status_code == 400
     assert list_resp.data["field_errors"] == {"non_field_errors": ["Bad input."]}
 
+    bare_detail_resp = arvo_exception_handler(
+        exceptions.ValidationError({"detail": "Explicit validation failure."}),
+        _ctx("req-bare-detail"),
+    )
+    assert bare_detail_resp.status_code == 400
+    assert bare_detail_resp.data == {
+        "error_code": "validation_error",
+        "message": "Explicit validation failure.",
+        "field_errors": {},
+        "request_id": "req-bare-detail",
+    }
+
 
 def test_standard_django_and_drf_exceptions_map_with_headers() -> None:
     r404 = arvo_exception_handler(Http404("hidden"), _ctx("r-404"))
@@ -122,13 +135,16 @@ def test_django_json_error_and_csrf_handlers_emit_standard_envelope() -> None:
         body = json.loads(resp.content)
         assert resp.status_code == expected_status
         assert body["error_code"] == expected_code
+        assert body["field_errors"] == {}
         assert body["request_id"] == "req-h"
+        assert resp["X-Request-ID"] == "req-h"
         assert "internal secret" not in body["message"]
 
     req_500 = rf.get("/api/v1/x/")
     req_500.request_id = "req-500"
     resp_500 = server_error_view(req_500)
     assert resp_500.status_code == 500
+    assert resp_500["X-Request-ID"] == "req-500"
     assert json.loads(resp_500.content) == {
         "error_code": "internal_error",
         "message": "An unexpected error occurred.",
@@ -142,5 +158,22 @@ def test_django_json_error_and_csrf_handlers_emit_standard_envelope() -> None:
     body_csrf = json.loads(resp_csrf.content)
     assert resp_csrf.status_code == 403
     assert body_csrf["error_code"] == "csrf_failed"
+    assert body_csrf["field_errors"] == {}
     assert "secret" not in body_csrf["message"]
     assert body_csrf["request_id"] == "req-csrf"
+    assert resp_csrf["X-Request-ID"] == "req-csrf"
+
+    mw_req = rf.post("/api/v1/x/")
+    mw_req.request_id = "req-mw-csrf"
+    mw_resp = CsrfViewMiddleware(lambda _req: HttpResponse("ok")).process_view(
+        mw_req, lambda _req: HttpResponse("ok"), (), {}
+    )
+    assert mw_resp is not None
+    assert mw_resp.status_code == 403
+    assert json.loads(mw_resp.content) == {
+        "error_code": "csrf_failed",
+        "message": "CSRF verification failed.",
+        "field_errors": {},
+        "request_id": "req-mw-csrf",
+    }
+    assert mw_resp["X-Request-ID"] == "req-mw-csrf"

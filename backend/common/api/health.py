@@ -44,7 +44,7 @@ class ReadinessView(APIView):
         except DatabaseError as exc:
             logger.warning("Readiness database check failed type=%s", type(exc).__name__)
             raise ServiceUnavailableError("Database is unavailable.") from None
-        if row is None or row[0] != 1:
+        if row != (1,):
             logger.warning("Readiness database check returned unexpected result")
             raise ServiceUnavailableError("Database is unavailable.")
         return Response({"status": "ready"}, status=status.HTTP_200_OK)

@@ -68,4 +68,8 @@ def test_readiness_returns_safe_503_envelope_when_db_fails_or_returns_unexpected
         with patch("common.api.health.connection.cursor", return_value=mock_cm):
             resp = APIClient().get("/api/v1/ready/")
         assert resp.status_code == 503
-        assert resp.json()["error_code"] == "service_unavailable"
+        resp_body = resp.json()
+        assert set(resp_body.keys()) == {"error_code", "message", "field_errors", "request_id"}
+        assert resp_body["error_code"] == "service_unavailable"
+        assert resp_body["field_errors"] == {}
+        assert resp_body["request_id"] == resp["X-Request-ID"]

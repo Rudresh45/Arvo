@@ -60,7 +60,7 @@ def arvo_exception_handler(exc: Exception, context: dict[str, Any]) -> Response:
     if response is not None:
         message, field_errors = _normalize_detail(response.data)
         error_code = STATUS_ERROR_CODES.get(response.status_code, "request_error")
-        if response.status_code == status.HTTP_400_BAD_REQUEST:
+        if response.status_code == status.HTTP_400_BAD_REQUEST and field_errors:
             message = "Invalid request data."
         payload = build_error_envelope(
             error_code=error_code,

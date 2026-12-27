@@ -65,6 +65,10 @@ def test_create_user_accepts_canonical_and_rejects_conflict() -> None:
         assert u5.email == "Owner@Example.com"
         assert u5.email_normalized == "owner@example.com"
 
+        u6 = User.objects.create_user(email_normalized="   ", email="staff@example.com", password=None)
+        assert u6.email == "staff@example.com"
+        assert u6.email_normalized == "staff@example.com"
+
     with pytest.raises(ValueError, match="Conflicting email"):
         User.objects.create_user(email_normalized="a@example.com", email="b@example.com")
 
@@ -102,4 +106,11 @@ def test_superuser_happy_path_and_requires_email() -> None:
             email_normalized="admin@example.com",
             email="other@example.com",
             password="StrongPassword123!",
+        )
+
+    with pytest.raises(ValueError, match="is_staff=True"):
+        User.objects.create_superuser(
+            email_normalized="admin@example.com",
+            password="StrongPassword123!",
+            is_staff=False,
         )

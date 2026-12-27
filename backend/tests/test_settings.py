@@ -21,12 +21,17 @@ def test_base_security_cookie_middleware_and_logging_defaults(monkeypatch: pytes
 
     monkeypatch.setenv("DB_PORT", "")
     assert postgres_db_from_env("arvo_dev")["PORT"] == "5432"
+    monkeypatch.setenv("DB_PORT", "   ")
+    assert postgres_db_from_env("arvo_dev")["PORT"] == "5432"
+    assert settings.LOGGING["loggers"]["django"]["handlers"] == ["console"]
+    assert settings.LOGGING["loggers"]["django.request"]["propagate"] is False
+    assert settings.LOGGING["loggers"]["django.security"]["propagate"] is False
 
 
 def test_production_settings_fail_closed_without_or_whitespace_secrets(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    for var in (
+    required_vars = (
         "DJANGO_SECRET_KEY",
         "DJANGO_ALLOWED_HOSTS",
         "DJANGO_CSRF_TRUSTED_ORIGINS",
@@ -34,17 +39,34 @@ def test_production_settings_fail_closed_without_or_whitespace_secrets(
         "DB_USER",
         "DB_PASSWORD",
         "DB_HOST",
-    ):
+    )
+    for var in required_vars:
         monkeypatch.delenv(var, raising=False)
     sys.modules.pop("config.settings.production", None)
-    with pytest.raises(ImproperlyConfigured):
-        importlib.import_module("config.settings.production")
-    sys.modules.pop("config.settings.production", None)
+    try:
+        with pytest.raises(ImproperlyConfigured):
+            importlib.import_module("config.settings.production")
+    finally:
+        sys.modules.pop("config.settings.production", None)
 
-    monkeypatch.setenv("DJANGO_SECRET_KEY", "   ")
-    with pytest.raises(ImproperlyConfigured):
-        importlib.import_module("config.settings.production")
-    sys.modules.pop("config.settings.production", None)
+    valid = {
+        "DJANGO_SECRET_KEY": "test-prod-secret-value-not-real",
+        "DJANGO_ALLOWED_HOSTS": "erp.example.invalid",
+        "DJANGO_CSRF_TRUSTED_ORIGINS": "https://erp.example.invalid",
+        "DB_NAME": "arvo_prod_example",
+        "DB_USER": "arvo_runtime",
+        "DB_PASSWORD": "not-a-real-password",
+        "DB_HOST": "db.internal",
+    }
+    for bad_var in required_vars:
+        for k, v in valid.items():
+            monkeypatch.setenv(k, "   " if k == bad_var else v)
+        sys.modules.pop("config.settings.production", None)
+        try:
+            with pytest.raises(ImproperlyConfigured):
+                importlib.import_module("config.settings.production")
+        finally:
+            sys.modules.pop("config.settings.production", None)
 
 
 def test_production_settings_enforce_tls_cookies_and_strip_db_name(

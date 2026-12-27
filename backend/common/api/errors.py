@@ -99,7 +99,10 @@ def _json_error_response(
         field_errors={},
         request_id=request_id,
     )
-    return JsonResponse(payload, status=status_code)
+    response = JsonResponse(payload, status=status_code)
+    if request_id:
+        response["X-Request-ID"] = request_id
+    return response
 
 
 def bad_request_view(request: HttpRequest, exception: Exception | None = None) -> JsonResponse:
