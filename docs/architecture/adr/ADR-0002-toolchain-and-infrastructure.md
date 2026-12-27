@@ -1,7 +1,7 @@
 # ADR-0002 — Toolchain, Dependency Lock, and Infrastructure Baseline
 
 **Status:** Accepted (runtime pin subject to verified compatibility; open infra items pending)  
-**Date:** 2026-12-25  
+**Date:** 2026-12-25 (updated 2026-12-27)  
 **Task:** `M0-006`
 
 ## Context

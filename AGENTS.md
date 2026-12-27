@@ -64,7 +64,7 @@ Backend-first applies within each milestone. It does not postpone all frontend t
 | M6 release/pilot | Security/permission stress, dependency/secret scans, measured performance, TLS/monitoring/backup/PITR restore, migration rollback, acceptance/evidence, supervised eligible pilot. No critical defect or unexplained financial variance. |
 | M7 retail | Re-estimate and approve specific retail requirements, checkout/receipts/returns/shifts/approved tax and tested devices. Reuse posting services. Additional expansions separately approved. |
 
-Do not replace original task IDs, estimates or gate definitions; this summary supplements `plan.md` and `docs/07-implementation-plan.md`.
+Do not replace original task IDs, estimates or gate definitions; this summary supplements `plan.md` and `docs/07-implementation-plan.md` (see §1 note on absent file).
 
 ## 5. Target repository and dependency rules
 

@@ -40,6 +40,6 @@
 
 ## Provisional `backend/` Bootstrap Note (2026-12-27)
 
-- Ahead of the M0 gate, the repository already contains `backend/pyproject.toml`, `backend/uv.lock`, `backend/apps/identity/migrations/0001_initial.py`, and `docs/api/openapi.yaml` (tracked under `plan.md` `D-010` pending explicit owner confirmation of this early bootstrap exception).
+- Ahead of the M0 gate, the repository already contains `backend/pyproject.toml`, `backend/uv.lock`, `backend/apps/identity/models.py`, `backend/apps/identity/migrations/0001_initial.py` (plus additive `0002_user_users_email_normalized_canonical_and_more.py`), and `docs/api/openapi.yaml` (tracked under `plan.md` `D-010` pending explicit owner confirmation of this early bootstrap exception).
 - None of the `backend/` checks or tests were executed against live PostgreSQL 18.7 during this compatibility record.
 - `docs/api/openapi.yaml` is NOT yet a verified API contract gate artifact and must be regenerated/validated only after real PostgreSQL-backed `backend/` tests pass.

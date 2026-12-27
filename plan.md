@@ -4,7 +4,7 @@
 **Updated:** 2026-12-27  
 **Authority:** This file and approved ADRs under `docs/architecture/adr/` govern scope, task IDs, and release gates. Companion docs under `docs/` are design proposals until promoted by ADR or gate approval. Coding rules live solely in root [AGENTS.md](AGENTS.md).
 
-## 1. Approved Decision Register (2026-12-25)
+## 1. Decision Register (2026-12-25; updated 2026-12-27)
 
 | ID | Decision | Status | Reference |
 |---|---|---|---|
@@ -42,7 +42,7 @@ Every milestone and feature follows: `Requirement -> Domain/DB Design -> Backend
 | `M0-006` | `M0-08` | Toolchain compatibility, `uv.lock`, version pinning & infrastructure ADRs | `PARTIAL` | Both `spikes/m0/uv.lock` and provisional `backend/uv.lock` exist (`D-010`); live PG 18.7 runtime verification & infra choices pending |
 | `M0-007` | `M0-04` | Tax eligibility, approved Indian GST cases, invoice numbering & IRN/EWB provider sandbox | `BLOCKED` | Legal/tax review + provider sandbox access/budget |
 | `M0-008` | `M0-09` | V1 table subset, FK phase-order fixes, state enums, error catalogue & acceptance criteria | `PARTIAL` | Layout/errors fixed (`ADR-0001`); conditional tables & enums pending M0-001/003 |
-| `M0-009` | M0 gate | M0 gate signoff and readiness review before `M1` | `BLOCKED` | `M0-001` through `M0-008` |
+| `M0-009` | M0 gate | M0 gate signoff and readiness review before `M1` | `BLOCKED` | `M0-001` through `M0-008`, `D-010`, `D-011` |
 
 ## 5. High-Level Milestone Sequence (M1–M7)
 
