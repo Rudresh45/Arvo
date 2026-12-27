@@ -97,6 +97,9 @@ def _format_canonical_decimal(value: Decimal) -> str:
     checked = require_decimal(value, "decimal")
     if checked == 0:
         return "0"
+    exponent = checked.as_tuple().exponent
+    if abs(checked.adjusted()) > 100 or (isinstance(exponent, int) and abs(exponent) > 100):
+        raise ValueError("decimal exponent out of supported range")
     formatted = format(checked, "f")
     if "." in formatted:
         formatted = formatted.rstrip("0").rstrip(".")

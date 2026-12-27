@@ -96,5 +96,15 @@ def test_production_settings_enforce_tls_cookies_and_strip_db_name(
         assert db["PASSWORD"] == "not-a-real-password"
         assert db["HOST"] == "db.internal"
         assert db["CONN_MAX_AGE"] == 0
+        assert db["OPTIONS"]["sslmode"] == "require"
+        assert db["OPTIONS"]["options"] == "-c lock_timeout=5000 -c statement_timeout=30000"
+    finally:
+        sys.modules.pop("config.settings.production", None)
+
+    monkeypatch.setenv("DB_SSLMODE", "verify-full")
+    sys.modules.pop("config.settings.production", None)
+    mod_ssl = importlib.import_module("config.settings.production")
+    try:
+        assert mod_ssl.DATABASES["default"]["OPTIONS"]["sslmode"] == "verify-full"
     finally:
         sys.modules.pop("config.settings.production", None)

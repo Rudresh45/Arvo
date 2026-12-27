@@ -40,5 +40,10 @@ DATABASES = {
         "USER": require_env("DB_USER"),
         "PASSWORD": require_env("DB_PASSWORD"),
         "HOST": require_env("DB_HOST"),
+        "OPTIONS": {
+            "connect_timeout": 5,
+            "sslmode": os.environ.get("DB_SSLMODE", "").strip() or "require",
+            "options": "-c lock_timeout=5000 -c statement_timeout=30000",
+        },
     }
 }

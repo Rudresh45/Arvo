@@ -60,6 +60,10 @@ def test_payload_hash_handles_scale_zero_and_invalid_inputs() -> None:
         hash_payload({"amount": 10.5})
     with pytest.raises(ValueError):
         hash_payload({"amount": Decimal("NaN")})
+    with pytest.raises(ValueError, match="exponent out of supported range"):
+        hash_payload({"amount": Decimal("1E+10000000")})
+    with pytest.raises(ValueError, match="exponent out of supported range"):
+        hash_payload({"amount": Decimal("1E-10000000")})
     with pytest.raises(TypeError, match="hash payload dict keys must be str"):
         hash_payload({1: "value"})  # type: ignore[dict-item]
     with pytest.raises(TypeError, match="hash payload dict keys must be str"):
