@@ -6,16 +6,26 @@ import pytest
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
+from config.settings.base import postgres_db_from_env
 
-def test_base_security_cookie_defaults() -> None:
+
+def test_base_security_cookie_middleware_and_logging_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.SESSION_COOKIE_HTTPONLY is True
+    assert settings.CSRF_FAILURE_VIEW == "common.api.errors.csrf_failure_view"
     assert settings.X_FRAME_OPTIONS == "DENY"
     assert settings.SECURE_CONTENT_TYPE_NOSNIFF is True
     assert settings.DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql"
     assert settings.DATABASES["default"]["CONN_MAX_AGE"] == 0
+    assert settings.MIDDLEWARE[0] == "common.security.middleware.RequestIDMiddleware"
+    assert "structured" in settings.LOGGING["formatters"]
+
+    monkeypatch.setenv("DB_PORT", "")
+    assert postgres_db_from_env("arvo_dev")["PORT"] == "5432"
 
 
-def test_production_settings_fail_closed_without_secrets(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_production_settings_fail_closed_without_or_whitespace_secrets(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     for var in (
         "DJANGO_SECRET_KEY",
         "DJANGO_ALLOWED_HOSTS",
@@ -31,15 +41,22 @@ def test_production_settings_fail_closed_without_secrets(monkeypatch: pytest.Mon
         importlib.import_module("config.settings.production")
     sys.modules.pop("config.settings.production", None)
 
+    monkeypatch.setenv("DJANGO_SECRET_KEY", "   ")
+    with pytest.raises(ImproperlyConfigured):
+        importlib.import_module("config.settings.production")
+    sys.modules.pop("config.settings.production", None)
 
-def test_production_settings_enforce_tls_cookies_when_configured(monkeypatch: pytest.MonkeyPatch) -> None:
+
+def test_production_settings_enforce_tls_cookies_and_strip_db_name(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setenv("DJANGO_SECRET_KEY", "test-prod-secret-value-not-real")
     monkeypatch.setenv("DJANGO_ALLOWED_HOSTS", "erp.example.invalid")
     monkeypatch.setenv("DJANGO_CSRF_TRUSTED_ORIGINS", "https://erp.example.invalid")
-    monkeypatch.setenv("DB_NAME", "arvo_prod_example")
-    monkeypatch.setenv("DB_USER", "arvo_runtime")
-    monkeypatch.setenv("DB_PASSWORD", "not-a-real-password")
-    monkeypatch.setenv("DB_HOST", "db.internal")
+    monkeypatch.setenv("DB_NAME", "  arvo_prod_example  ")
+    monkeypatch.setenv("DB_USER", "  arvo_runtime  ")
+    monkeypatch.setenv("DB_PASSWORD", "  not-a-real-password  ")
+    monkeypatch.setenv("DB_HOST", "  db.internal  ")
     sys.modules.pop("config.settings.production", None)
     mod = importlib.import_module("config.settings.production")
     try:
@@ -48,6 +65,14 @@ def test_production_settings_enforce_tls_cookies_when_configured(monkeypatch: py
         assert mod.SESSION_COOKIE_SECURE is True
         assert mod.CSRF_COOKIE_SECURE is True
         assert mod.SECURE_SSL_REDIRECT is True
-        assert mod.DATABASES["default"]["CONN_MAX_AGE"] == 0
+        assert mod.SECURE_HSTS_SECONDS == 31536000
+        assert r"^api/v1/health/$" in mod.SECURE_REDIRECT_EXEMPT
+        assert r"^api/v1/ready/$" in mod.SECURE_REDIRECT_EXEMPT
+        db = mod.DATABASES["default"]
+        assert db["NAME"] == "arvo_prod_example"
+        assert db["USER"] == "arvo_runtime"
+        assert db["PASSWORD"] == "not-a-real-password"
+        assert db["HOST"] == "db.internal"
+        assert db["CONN_MAX_AGE"] == 0
     finally:
         sys.modules.pop("config.settings.production", None)

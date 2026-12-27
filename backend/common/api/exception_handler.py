@@ -31,7 +31,7 @@ def _extract_request_id(context: dict[str, Any]) -> str:
 
 def _normalize_detail(data: Any) -> tuple[str, dict[str, Any]]:
     if isinstance(data, dict):
-        if "detail" in data and len(data) == 1:
+        if "detail" in data and len(data) == 1 and not isinstance(data["detail"], (list, dict)):
             return str(data["detail"]), {}
         return "Invalid request data.", data
     if isinstance(data, list):

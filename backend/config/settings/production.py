@@ -26,14 +26,17 @@ if not CSRF_TRUSTED_ORIGINS:
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_SSL_REDIRECT = True
+SECURE_REDIRECT_EXEMPT = [r"^api/v1/health/$", r"^api/v1/ready/$"]
 SECURE_HSTS_SECONDS = 31536000
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
+_DB_NAME = require_env("DB_NAME")
 DATABASES = {
     "default": {
-        **postgres_db_from_env(require_env("DB_NAME")),
+        **postgres_db_from_env(_DB_NAME),
+        "NAME": _DB_NAME,
         "USER": require_env("DB_USER"),
         "PASSWORD": require_env("DB_PASSWORD"),
         "HOST": require_env("DB_HOST"),

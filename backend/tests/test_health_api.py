@@ -30,6 +30,15 @@ def test_valid_inbound_request_id_is_echoed() -> None:
     assert response["X-Request-ID"] == inbound
 
 
+def test_unknown_route_returns_json_404_envelope() -> None:
+    response = APIClient().get("/api/v1/missing/")
+    assert response.status_code == 404
+    body = response.json()
+    assert body["error_code"] == "not_found"
+    assert body["field_errors"] == {}
+    assert body["request_id"] == response["X-Request-ID"]
+
+
 def test_readiness_returns_ready_when_db_responds() -> None:
     mock_cursor = MagicMock()
     mock_cursor.fetchone.return_value = (1,)
@@ -41,7 +50,7 @@ def test_readiness_returns_ready_when_db_responds() -> None:
     assert response.json() == {"status": "ready"}
 
 
-def test_readiness_returns_safe_503_envelope_when_db_fails() -> None:
+def test_readiness_returns_safe_503_envelope_when_db_fails_or_returns_unexpected() -> None:
     with patch("common.api.health.connection.cursor", side_effect=DatabaseError("secret host details")):
         response = APIClient().get("/api/v1/ready/")
     assert response.status_code == 503
@@ -50,3 +59,13 @@ def test_readiness_returns_safe_503_envelope_when_db_fails() -> None:
     assert body["error_code"] == "service_unavailable"
     assert "secret host details" not in body["message"]
     assert body["request_id"] == response["X-Request-ID"]
+
+    for unexpected in (None, (0,)):
+        mock_cursor = MagicMock()
+        mock_cursor.fetchone.return_value = unexpected
+        mock_cm = MagicMock()
+        mock_cm.__enter__.return_value = mock_cursor
+        with patch("common.api.health.connection.cursor", return_value=mock_cm):
+            resp = APIClient().get("/api/v1/ready/")
+        assert resp.status_code == 503
+        assert resp.json()["error_code"] == "service_unavailable"
