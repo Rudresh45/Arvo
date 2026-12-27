@@ -34,7 +34,7 @@
 
 ## Pending Compatibility Verification
 
-- **PostgreSQL 18.7 live spike (`M0-004`, `M0-005`):** `postgresql-x64-18` service is running locally, but zero `PG*` / `ARVO_SPIKE_*` credentials exist in env; no connection attempted per approval rule #6. Live RLS, `FORCE ROW LEVEL SECURITY` + `SECURITY DEFINER`, deferred constraint triggers, immutability triggers, composite FKs, and concurrency tests remain `PENDING`.
+- **PostgreSQL 18.7 live verification (`M0-004`, `M0-005`, backend):** Verified live on 2026-12-27 against isolated `arvo_m0_spike` and `arvo_backend_test` — see [m0-004-005-live-pg.md](m0-004-005-live-pg.md) (`spikes/m0` 26/26 pass, backend 61/61 migrations + rollback/re-apply + 62/62 pytest pass). PgBouncer transaction pooling remains pending.
 - **Docker / Linux container wheel check:** Docker Desktop daemon is stopped; not started per approval rule #6.
 - **Frontend Node LTS / npm lockfile (`shadcn/ui`, Tailwind, TanStack Query, RHF, Zod):** Deferred to M1 after M0 gate (local machine currently has Node `24.15.0` / npm `11.12.1`).
 
