@@ -1,7 +1,7 @@
 # Arvo ERP — Authoritative Master Plan (`plan.md`)
 
-**Status:** M0 In Progress (Gate: `BLOCKED` pending business/CA/tax signoffs and isolated PG 18.7 spike credentials)  
-**Updated:** 2026-12-25  
+**Status:** M0 In Progress (Gate: `BLOCKED` pending business/CA/tax signoffs, isolated PG 18.7 spike credentials, and owner confirmation of `D-010`/`D-011`)  
+**Updated:** 2026-12-27  
 **Authority:** This file and approved ADRs under `docs/architecture/adr/` govern scope, task IDs, and release gates. Companion docs under `docs/` are design proposals until promoted by ADR or gate approval. Coding rules live solely in root [AGENTS.md](AGENTS.md).
 
 ## 1. Approved Decision Register (2026-12-25)
@@ -14,9 +14,11 @@
 | D-004 | `AGENTS.md` §11 comment rule (one 10–15 word header comment only) overrides Ponytail `shortcut:` comments; preserve mandatory framework/tooling annotations | APPROVED | ADR-0001 |
 | D-005 | Hybrid class-based / function-based coding style per `AGENTS.md` §5.1 | APPROVED | AGENTS.md §5.1 |
 | D-006 | Toolchain: `uv`, Python `3.12.14`, Django `5.2 LTS`, DRF, Psycopg `3`, local PostgreSQL `18.7` (subject to verified compatibility & lockfiles); UI stack: `shadcn/ui`, Tailwind CSS, TanStack Query, React Hook Form, Zod | APPROVED (verify) | [ADR-0002](docs/architecture/adr/ADR-0002-toolchain-and-infrastructure.md) |
-| D-007 | Auth: Django HttpOnly cookie sessions, CSRF protection, owner email login, org-scoped staff username login, secure password reset | APPROVED | [ADR-0003](docs/architecture/adr/ADR-0003-authentication-and-session.md) |
+| D-007 | Auth: Django HttpOnly cookie sessions, CSRF protection, owner email login, org-scoped staff username login, secure password reset | APPROVED (baseline only; detailed security policy items pending signoff) | [ADR-0003](docs/architecture/adr/ADR-0003-authentication-and-session.md) |
 | D-008 | Disposable M0 spikes only in `spikes/m0/` against an explicitly isolated DB and restricted runtime role; do not access unrelated DBs or start Docker unrecorded | APPROVED | [ADR-0004](docs/architecture/adr/ADR-0004-tenancy-rls-and-worker-roles.md) |
 | D-009 | Accounting policies, costing rules, tax eligibility, golden fixture, and CA approval remain pending; synthetic spike fixtures do not approve policy | PENDING | M0-003, M0-007 |
+| D-010 | Provisional early `backend/` bootstrap (`backend/pyproject.toml`, `backend/uv.lock`, `apps.identity` + `0001_initial.py`, `docs/api/openapi.yaml`) created prior to M0 gate and live PG 18.7 verification; `docs/api/openapi.yaml` is NOT a verified API contract until real PG tests pass | PENDING OWNER CONFIRMATION | [ADR-0002](docs/architecture/adr/ADR-0002-toolchain-and-infrastructure.md), [m0-006](docs/testing/evidence/m0-006-compatibility.md) |
+| D-011 | In-repo authority note: external `docs/07-implementation-plan.md` is absent from repo; `plan.md` and accepted ADRs govern scope until imported and reconciled | RECORDED (pending import/supersession decision) | [AGENTS.md](AGENTS.md) §1 |
 
 ## 2. Product Scope Baseline
 
@@ -33,11 +35,11 @@ Every milestone and feature follows: `Requirement -> Domain/DB Design -> Backend
 | Canonical ID | Companion Ref | Deliverable | Status | Blocking Dependency |
 |---|---|---|---|---|
 | `M0-001` | `M0-01` | Discovery interviews (2 distributors + 1 retail candidate), anonymized samples, pilot metrics, signed V1 scope, 2nd industry template | `BLOCKED` | External business inputs |
-| `M0-002` | `M0-02` | Tenancy, auth ADR, RBAC/maker-checker matrix, org/branch/warehouse & GST registration boundary | `PARTIAL` | Auth ADR done (`ADR-0003`); GST boundary & RBAC matrix pending |
+| `M0-002` | `M0-02` | Tenancy, auth ADR, RBAC/maker-checker matrix, org/branch/warehouse & GST registration boundary | `PARTIAL` | `ADR-0003` baseline authored (`2026-12-27`, policy items pending); GST boundary & RBAC matrix pending |
 | `M0-003` | `M0-03`, `M0-07` | CA-approved accounting/costing policies & exact Decimal golden accounting fixture | `BLOCKED` | Qualified CA review & signoff |
 | `M0-004` | `M0-05` | Disposable PostgreSQL 18.7 RLS, composite FK, non-owner role, bootstrap & worker dispatcher spike | `READY_FOR_DB` | Isolated spike DB credentials / provisioning approval |
 | `M0-005` | `M0-06` | Disposable Decimal posting, locking, idempotency, rollback, immutability & concurrency spike | `READY_FOR_DB` | Isolated spike DB credentials / provisioning approval |
-| `M0-006` | `M0-08` | Toolchain compatibility, `uv.lock`, version pinning & infrastructure ADRs | `PARTIAL` | Lockfile & Python checks running; PG 18.7 live test & infra choices pending |
+| `M0-006` | `M0-08` | Toolchain compatibility, `uv.lock`, version pinning & infrastructure ADRs | `PARTIAL` | Both `spikes/m0/uv.lock` and provisional `backend/uv.lock` exist (`D-010`); live PG 18.7 runtime verification & infra choices pending |
 | `M0-007` | `M0-04` | Tax eligibility, approved Indian GST cases, invoice numbering & IRN/EWB provider sandbox | `BLOCKED` | Legal/tax review + provider sandbox access/budget |
 | `M0-008` | `M0-09` | V1 table subset, FK phase-order fixes, state enums, error catalogue & acceptance criteria | `PARTIAL` | Layout/errors fixed (`ADR-0001`); conditional tables & enums pending M0-001/003 |
 | `M0-009` | M0 gate | M0 gate signoff and readiness review before `M1` | `BLOCKED` | `M0-001` through `M0-008` |
@@ -71,3 +73,4 @@ Historical planning baseline: ~40 weeks for a 2–3 engineer team (`M0`–`M6`);
 - **Accounting (`M0-003`):** Qualified CA approval of COA, mappings, costing/rounding, GRNI/PPV, COGS/revenue timing, credit limits, advances/refunds/overpayments, period close, opening balances, and golden fixture.
 - **Tax (`M0-007`):** Approved GST treatments, numbering scope, IRN/EWB eligibility, provider sandbox credentials/budget, statutory retention.
 - **Security & Infra (`M0-002`, `M0-006`):** Complete RBAC/maker-checker matrix, MFA/lockout/session-TTL rules, break-glass support workflow, Node LTS pin, hosting, object storage + malware scan, email adapter, pooling mode (PgBouncer vs direct), backup/PITR/SLO/RPO/RTO targets.
+- **Governance & Gate Decisions (`D-010`, `D-011`):** Explicitly confirm whether the early `backend/` + `0001_initial.py` + `docs/api/openapi.yaml` bootstrap (`D-010`) is an approved pre-gate exception (versus hold/revert), and whether to import the external historical `docs/07-implementation-plan.md` or formally supersede it with `plan.md` (`D-011`).

@@ -5,7 +5,7 @@
 You are a senior software engineer responsible for implementing Arvo, a configurable, secure, multi-tenant ERP SaaS. Deliver working, tested business capabilities, not disconnected screens or speculative infrastructure. Distribution and wholesale are the initial supported industry. Maintain stock, accounting and tenant integrity above development speed.
 
 - This is the single maintained coding-agent instruction file. Do not introduce duplicate CODEX.md, CLAUDE.md or agent rule files. Respect applicable higher-priority or repository-local instructions.
-- Start each task by reading the authoritative root `plan.md`, then `docs/07-implementation-plan.md` and relevant approved requirements, ADRs, architecture, data and UX/API specs. Inspect Git status and relevant existing code, migrations and tests before editing.
+- Start each task by reading the authoritative root `plan.md`, then `docs/07-implementation-plan.md` (note: currently absent from this repository and referenced only as an external link in companion docs; until imported and reconciled, `plan.md` and accepted ADRs under `docs/architecture/adr/` govern as the in-repo authority) and relevant approved requirements, ADRs, architecture, data and UX/API specs. Inspect Git status and relevant existing code, migrations and tests before editing.
 - Locate these design companions by their actual filenames/paths (place in docs if provided separately; do not create redundant copies or assume they are present):
   - `Arvo_ERP_Master_Architecture.md` — architecture, requirements, workflows, stack and UX.
   - `Arvo_ERP_Database_Design.md` — proposed 79 baseline + 52 supporting tables, constraints, ERD, tenancy and ledger rules.

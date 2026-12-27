@@ -18,7 +18,7 @@
 
 ## Compatibility Evidence
 
-Recorded in `spikes/m0/uv.lock` and [docs/testing/evidence/m0-006-compatibility.md](../../testing/evidence/m0-006-compatibility.md). Live PostgreSQL 18.7 runtime compatibility remains `PENDING` isolated DB credentials.
+Recorded in `spikes/m0/uv.lock` and [docs/testing/evidence/m0-006-compatibility.md](../../testing/evidence/m0-006-compatibility.md). A provisional `backend/uv.lock` and `backend/pyproject.toml` also exist ahead of the M0 gate (tracked under `plan.md` `D-010`, pending owner confirmation of the early bootstrap exception and live PostgreSQL 18.7 verification). Live PostgreSQL 18.7 runtime compatibility remains `PENDING` isolated DB credentials.
 
 ## Open Infrastructure Decisions (Still Pending Before M1/M6)
 

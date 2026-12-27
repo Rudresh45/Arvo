@@ -37,3 +37,9 @@
 - **PostgreSQL 18.7 live spike (`M0-004`, `M0-005`):** `postgresql-x64-18` service is running locally, but zero `PG*` / `ARVO_SPIKE_*` credentials exist in env; no connection attempted per approval rule #6. Live RLS, `FORCE ROW LEVEL SECURITY` + `SECURITY DEFINER`, deferred constraint triggers, immutability triggers, composite FKs, and concurrency tests remain `PENDING`.
 - **Docker / Linux container wheel check:** Docker Desktop daemon is stopped; not started per approval rule #6.
 - **Frontend Node LTS / npm lockfile (`shadcn/ui`, Tailwind, TanStack Query, RHF, Zod):** Deferred to M1 after M0 gate (local machine currently has Node `24.15.0` / npm `11.12.1`).
+
+## Provisional `backend/` Bootstrap Note (2026-12-27)
+
+- Ahead of the M0 gate, the repository already contains `backend/pyproject.toml`, `backend/uv.lock`, `backend/apps/identity/migrations/0001_initial.py`, and `docs/api/openapi.yaml` (tracked under `plan.md` `D-010` pending explicit owner confirmation of this early bootstrap exception).
+- None of the `backend/` checks or tests were executed against live PostgreSQL 18.7 during this compatibility record.
+- `docs/api/openapi.yaml` is NOT yet a verified API contract gate artifact and must be regenerated/validated only after real PostgreSQL-backed `backend/` tests pass.
