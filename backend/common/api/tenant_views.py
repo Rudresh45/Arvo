@@ -410,6 +410,21 @@ class TenantDetailView(APIView):
                     )
             serializer = self.serializer_class(obj, data=request.data, partial=True)
             serializer.is_valid(raise_exception=True)
+            if allow_loc:
+                new_branch = (
+                    _as_uuid(serializer.validated_data[self.scope_branch_field])
+                    if self.scope_branch_field and self.scope_branch_field != "id" and self.scope_branch_field in serializer.validated_data
+                    else None
+                )
+                new_wh = (
+                    _as_uuid(serializer.validated_data[self.scope_warehouse_field])
+                    if self.scope_warehouse_field and self.scope_warehouse_field != "id" and self.scope_warehouse_field in serializer.validated_data
+                    else None
+                )
+                if new_branch is not None or new_wh is not None:
+                    _assert_scoped_permission(
+                        ctx, self.write_permission, branch_id=new_branch, warehouse_id=new_wh
+                    )
             try:
                 if has_version:
                     serializer.save(version=obj.version + 1)

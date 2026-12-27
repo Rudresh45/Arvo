@@ -1,0 +1,61 @@
+/* globals.css - Defines Arvo ERP V1 light theme design tokens and accessible base rules. */
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: #F7F8F9;
+  --color-surface: #FFFFFF;
+  --color-ink: #1F2328;
+  --color-muted: #5C646D;
+  --color-line: #E3E6E8;
+  --color-control: #868E96;
+  --color-accent: #0F5E63;
+  --color-success: #1E7A46;
+  --color-warning: #9A6200;
+  --color-danger: #B42318;
+  --font-sans: var(--font-inter), var(--font-noto-kannada), system-ui, -apple-system, sans-serif;
+  --radius-sm: 6px;
+  --radius-md: 6px;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  @media (min-width: 768px) {
+    input,
+    select,
+    textarea {
+      font-size: 14px;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

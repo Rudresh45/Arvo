@@ -1,4 +1,5 @@
 # api.py - Exposes tenant-scoped accounts, fiscal periods, journals, billing, and settlement APIs.
+import json
 from datetime import date
 from decimal import Decimal
 from typing import Any
@@ -394,6 +395,7 @@ class JournalEntryListView(TenantReadOnlyListView):
     serializer_class = JournalEntrySerializer
     read_permission = "finance.journal.read"
     ordering = ("-entry_date", "-posted_at", "id")
+    scope_branch_field = "branch"
 
 
 class InvoiceListCreateView(TenantListCreateView):
@@ -446,6 +448,7 @@ class CreditNoteListCreateView(TenantListCreateView):
     serializer_class = CreditNoteSerializer
     read_permission = "finance.credit_note.read"
     write_permission = "finance.credit_note.manage"
+    scope_branch_field = "branch"
 
     def perform_create(self, serializer: serializers.Serializer, ctx: TenantContext) -> Any:
         return serializer.save(organization_id=ctx.organization_id, created_by_id=ctx.membership_id)
@@ -456,6 +459,7 @@ class PurchaseDebitNoteListCreateView(TenantListCreateView):
     serializer_class = PurchaseDebitNoteSerializer
     read_permission = "finance.debit_note.read"
     write_permission = "finance.debit_note.manage"
+    scope_branch_field = "branch"
 
     def perform_create(self, serializer: serializers.Serializer, ctx: TenantContext) -> Any:
         return serializer.save(organization_id=ctx.organization_id, created_by_id=ctx.membership_id)
@@ -480,6 +484,7 @@ class PaymentListCreateView(TenantListCreateView):
     serializer_class = PaymentSerializer
     read_permission = "finance.payment.read"
     write_permission = "finance.payment.manage"
+    scope_branch_field = "branch"
 
     def perform_create(self, serializer: serializers.Serializer, ctx: TenantContext) -> Any:
         return serializer.save(organization_id=ctx.organization_id, created_by_id=ctx.membership_id)
@@ -595,7 +600,7 @@ class AllocatePaymentView(APIView):
             open_item.outstanding_amount = remaining
             open_item.status = OpenItemStatus.SETTLED if remaining == 0 else OpenItemStatus.PARTIAL
             open_item.save(update_fields=["outstanding_amount", "status", "updated_at"])
-            result_data = PaymentAllocationSerializer(allocation).data
+            result_data = json.loads(json.dumps(PaymentAllocationSerializer(allocation).data, default=str))
             idem.state = IdempotencyState.COMPLETED
             idem.response_status = status.HTTP_201_CREATED
             idem.response_reference = allocation.id

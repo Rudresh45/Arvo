@@ -27,6 +27,7 @@ from common.api.tenant_views import (
     TenantDetailView,
     TenantListCreateView,
     TenantReadOnlyListView,
+    _assert_scoped_permission,
     tenant_request_scope,
 )
 
@@ -180,6 +181,7 @@ class ConfirmSalesOrderView(APIView):
             )
             if order is None:
                 raise NotFoundError()
+            _assert_scoped_permission(ctx, "sales.order.confirm", branch_id=order.branch_id)
             if order.status != "DRAFT":
                 raise ConflictError(f"Only DRAFT sales orders can be confirmed (got {order.status}).")
             if not SalesOrderItem.objects.filter(organization_id=ctx.organization_id, sales_order_id=order.id).exists():

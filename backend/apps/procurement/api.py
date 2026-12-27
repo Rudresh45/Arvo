@@ -26,6 +26,7 @@ from common.api.tenant_views import (
     TenantContext,
     TenantDetailView,
     TenantListCreateView,
+    _assert_scoped_permission,
     tenant_request_scope,
 )
 
@@ -162,6 +163,7 @@ class ApprovePurchaseOrderView(APIView):
             )
             if po is None:
                 raise NotFoundError()
+            _assert_scoped_permission(ctx, "procurement.order.approve", branch_id=po.branch_id)
             if po.status != "DRAFT":
                 raise ConflictError(f"Only DRAFT purchase orders can be approved (got {po.status}).")
             if po.created_by_id == ctx.membership_id:

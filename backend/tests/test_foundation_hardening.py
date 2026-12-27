@@ -213,7 +213,7 @@ def test_po_approval_enforces_sod_and_new_routes_resolve() -> None:
     ):
         mock_mem.return_value.only.return_value.first.return_value = SimpleNamespace(id=mem_id)
         mock_po.return_value.filter.return_value.first.return_value = SimpleNamespace(
-            pk=po_id, status="DRAFT", created_by_id=mem_id
+            pk=po_id, status="DRAFT", created_by_id=mem_id, branch_id=uuid4()
         )
         resp = ApprovePurchaseOrderView.as_view()(req, pk=po_id)
     assert resp.status_code == status.HTTP_403_FORBIDDEN
