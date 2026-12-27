@@ -1,4 +1,5 @@
-# authentication.py - Enforces CSRF failures using the standard ADR-0001 csrf_failed error code.
+# authentication.py - Enforces CSRF failures and registers the OpenAPI session authentication scheme.
+from drf_spectacular.extensions import OpenApiAuthenticationExtension
 from rest_framework import exceptions
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.request import Request
@@ -15,3 +16,15 @@ class CsrfEnforcingSessionAuthentication(SessionAuthentication):
                 "CSRF verification failed.",
                 error_code="csrf_failed",
             ) from None
+
+
+class CsrfEnforcingSessionAuthScheme(OpenApiAuthenticationExtension):
+    target_class = "common.security.authentication.CsrfEnforcingSessionAuthentication"
+    name = "cookieSession"
+
+    def get_security_definition(self, auto_schema: object) -> dict[str, object]:
+        return {
+            "type": "apiKey",
+            "in": "cookie",
+            "name": "sessionid",
+        }

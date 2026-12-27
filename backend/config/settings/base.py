@@ -143,7 +143,7 @@ REST_FRAMEWORK = {
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "Arvo ERP API",
-    "DESCRIPTION": "Foundation API contract (health and readiness only; M0 gate pending).",
+    "DESCRIPTION": "V1 backend API contract (draft; live PostgreSQL integration verification pending).",
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SCHEMA_PATH_PREFIX": r"/api/v1",

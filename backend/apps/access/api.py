@@ -12,10 +12,16 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.access.models import AuditLog, Role, RolePermission, UserRole
 from apps.identity.models import normalize_identity_email
 from apps.tenancy.models import Membership, MembershipStatus, Organization
 from apps.tenancy.services import normalize_staff_username
 from common.api.errors import PermissionDeniedError, UnauthorizedError
+from common.api.tenant_views import (
+    TenantContext,
+    TenantListCreateView,
+    TenantReadOnlyListView,
+)
 from common.db.tenant_context import set_tenant_context
 
 ACTIVE_ORG_SESSION_KEY = "active_organization_id"
@@ -174,3 +180,62 @@ class SwitchOrganizationView(APIView):
             raise PermissionDeniedError("Active membership required for requested organization.")
         request.session[ACTIVE_ORG_SESSION_KEY] = str(org_id)
         return Response({"active_organization_id": str(org_id)}, status=status.HTTP_200_OK)
+
+
+class RoleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Role
+        fields = ("id", "code", "name", "description", "is_system", "is_active")
+        read_only_fields = ("id", "is_system")
+
+
+class RolePermissionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RolePermission
+        fields = ("id", "role", "permission")
+        read_only_fields = ("id",)
+
+
+class UserRoleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserRole
+        fields = ("id", "membership", "role", "scope_type", "branch", "warehouse", "granted_by", "granted_at", "revoked_at")
+        read_only_fields = ("id", "granted_by", "granted_at", "revoked_at")
+
+
+class AuditLogSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AuditLog
+        fields = ("id", "actor_user", "actor_membership", "action", "target_type", "target_id", "reason", "metadata", "request_id", "created_at")
+        read_only_fields = fields
+
+
+class RoleListCreateView(TenantListCreateView):
+    model = Role
+    serializer_class = RoleSerializer
+    read_permission = "access.role.read"
+    write_permission = "access.role.manage"
+    ordering = ("code", "id")
+
+
+class RolePermissionListCreateView(TenantListCreateView):
+    model = RolePermission
+    serializer_class = RolePermissionSerializer
+    read_permission = "access.role.read"
+    write_permission = "access.role.manage"
+
+
+class UserRoleListCreateView(TenantListCreateView):
+    model = UserRole
+    serializer_class = UserRoleSerializer
+    read_permission = "access.grant.read"
+    write_permission = "access.grant.manage"
+
+    def perform_create(self, serializer: serializers.Serializer, ctx: TenantContext) -> Any:
+        return serializer.save(organization_id=ctx.organization_id, granted_by_id=ctx.membership_id)
+
+
+class AuditLogListView(TenantReadOnlyListView):
+    model = AuditLog
+    serializer_class = AuditLogSerializer
+    read_permission = "access.audit.read"

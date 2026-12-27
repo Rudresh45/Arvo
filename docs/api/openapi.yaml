@@ -2,8 +2,1051 @@ openapi: 3.0.3
 info:
   title: Arvo ERP API
   version: 0.1.0
-  description: Foundation API contract (health and readiness only; M0 gate pending).
+  description: V1 backend API contract (draft; live PostgreSQL integration verification
+    pending).
 paths:
+  /api/v1/access/audit-logs/:
+    get:
+      operationId: access_audit_logs_retrieve
+      tags:
+      - access
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLog'
+          description: ''
+  /api/v1/access/role-permissions/:
+    get:
+      operationId: access_role_permissions_retrieve
+      tags:
+      - access
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RolePermission'
+          description: ''
+    post:
+      operationId: access_role_permissions_create
+      tags:
+      - access
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RolePermission'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RolePermission'
+          description: ''
+  /api/v1/access/roles/:
+    get:
+      operationId: access_roles_retrieve
+      tags:
+      - access
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+          description: ''
+    post:
+      operationId: access_roles_create
+      tags:
+      - access
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Role'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+          description: ''
+  /api/v1/access/user-roles/:
+    get:
+      operationId: access_user_roles_retrieve
+      tags:
+      - access
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRole'
+          description: ''
+    post:
+      operationId: access_user_roles_create
+      tags:
+      - access
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRole'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRole'
+          description: ''
+  /api/v1/auth/csrf/:
+    get:
+      operationId: auth_csrf_retrieve
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login_create
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - auth
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      tags:
+      - auth
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/switch-organization/:
+    post:
+      operationId: auth_switch_organization_create
+      tags:
+      - auth
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/configuration/custom-fields/:
+    get:
+      operationId: configuration_custom_fields_retrieve
+      tags:
+      - configuration
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomFieldDefinition'
+          description: ''
+    post:
+      operationId: configuration_custom_fields_create
+      tags:
+      - configuration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomFieldDefinition'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomFieldDefinition'
+          description: ''
+  /api/v1/configuration/modules/:
+    get:
+      operationId: configuration_modules_retrieve
+      tags:
+      - configuration
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/configuration/org-modules/:
+    get:
+      operationId: configuration_org_modules_retrieve
+      tags:
+      - configuration
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationModule'
+          description: ''
+    post:
+      operationId: configuration_org_modules_create
+      tags:
+      - configuration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationModule'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationModule'
+          description: ''
+  /api/v1/configuration/settings/:
+    get:
+      operationId: configuration_settings_retrieve
+      tags:
+      - configuration
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationSettings'
+          description: ''
+  /api/v1/configuration/settings/{id}/:
+    get:
+      operationId: configuration_settings_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - configuration
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationSettings'
+          description: ''
+    patch:
+      operationId: configuration_settings_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - configuration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganizationSettings'
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationSettings'
+          description: ''
+  /api/v1/configuration/templates/:
+    get:
+      operationId: configuration_templates_retrieve
+      tags:
+      - configuration
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/configuration/versions/:
+    get:
+      operationId: configuration_versions_retrieve
+      tags:
+      - configuration
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationVersion'
+          description: ''
+    post:
+      operationId: configuration_versions_create
+      tags:
+      - configuration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfigurationVersion'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationVersion'
+          description: ''
+  /api/v1/configuration/versions/{id}/activate/:
+    post:
+      operationId: configuration_versions_activate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - configuration
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/documents/:
+    get:
+      operationId: documents_retrieve
+      tags:
+      - documents
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+          description: ''
+    post:
+      operationId: documents_create
+      tags:
+      - documents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Document'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+          description: ''
+  /api/v1/documents/{id}/:
+    get:
+      operationId: documents_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - documents
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+          description: ''
+    patch:
+      operationId: documents_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - documents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDocument'
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+          description: ''
+  /api/v1/documents/links/:
+    get:
+      operationId: documents_links_retrieve
+      tags:
+      - documents
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentLink'
+          description: ''
+    post:
+      operationId: documents_links_create
+      tags:
+      - documents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentLink'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentLink'
+          description: ''
+  /api/v1/documents/versions/:
+    get:
+      operationId: documents_versions_retrieve
+      tags:
+      - documents
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentVersion'
+          description: ''
+    post:
+      operationId: documents_versions_create
+      tags:
+      - documents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentVersion'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentVersion'
+          description: ''
+  /api/v1/finance/account-mappings/:
+    get:
+      operationId: finance_account_mappings_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountMapping'
+          description: ''
+    post:
+      operationId: finance_account_mappings_create
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountMapping'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountMapping'
+          description: ''
+  /api/v1/finance/accounts/:
+    get:
+      operationId: finance_accounts_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          description: ''
+    post:
+      operationId: finance_accounts_create
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Account'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          description: ''
+  /api/v1/finance/bill-matches/:
+    get:
+      operationId: finance_bill_matches_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BillMatch'
+          description: ''
+    post:
+      operationId: finance_bill_matches_create
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BillMatch'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BillMatch'
+          description: ''
+  /api/v1/finance/credit-notes/:
+    get:
+      operationId: finance_credit_notes_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditNote'
+          description: ''
+    post:
+      operationId: finance_credit_notes_create
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditNote'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditNote'
+          description: ''
+  /api/v1/finance/document-charges/:
+    get:
+      operationId: finance_document_charges_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentCharge'
+          description: ''
+    post:
+      operationId: finance_document_charges_create
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentCharge'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentCharge'
+          description: ''
+  /api/v1/finance/fiscal-periods/:
+    get:
+      operationId: finance_fiscal_periods_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalPeriod'
+          description: ''
+    post:
+      operationId: finance_fiscal_periods_create
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FiscalPeriod'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalPeriod'
+          description: ''
+  /api/v1/finance/fiscal-years/:
+    get:
+      operationId: finance_fiscal_years_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalYear'
+          description: ''
+    post:
+      operationId: finance_fiscal_years_create
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FiscalYear'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalYear'
+          description: ''
+  /api/v1/finance/invoices/:
+    get:
+      operationId: finance_invoices_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+    post:
+      operationId: finance_invoices_create
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Invoice'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+  /api/v1/finance/invoices/{id}/:
+    get:
+      operationId: finance_invoices_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+    patch:
+      operationId: finance_invoices_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedInvoice'
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+  /api/v1/finance/invoices/{id}/post/:
+    post:
+      operationId: finance_invoices_post_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/finance/journal-entries/:
+    get:
+      operationId: finance_journal_entries_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JournalEntry'
+          description: ''
+  /api/v1/finance/open-item-adjustments/:
+    get:
+      operationId: finance_open_item_adjustments_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenItemAdjustment'
+          description: ''
+  /api/v1/finance/open-items/:
+    get:
+      operationId: finance_open_items_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenItem'
+          description: ''
+  /api/v1/finance/payment-allocations/:
+    get:
+      operationId: finance_payment_allocations_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentAllocation'
+          description: ''
+  /api/v1/finance/payment-allocations/allocate/:
+    post:
+      operationId: finance_payment_allocations_allocate_create
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/finance/payments/:
+    get:
+      operationId: finance_payments_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+    post:
+      operationId: finance_payments_create
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Payment'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+  /api/v1/finance/purchase-debit-notes/:
+    get:
+      operationId: finance_purchase_debit_notes_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseDebitNote'
+          description: ''
+    post:
+      operationId: finance_purchase_debit_notes_create
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseDebitNote'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseDebitNote'
+          description: ''
+  /api/v1/finance/supplier-bills/:
+    get:
+      operationId: finance_supplier_bills_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierBill'
+          description: ''
+    post:
+      operationId: finance_supplier_bills_create
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierBill'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierBill'
+          description: ''
+  /api/v1/finance/supplier-bills/{id}/:
+    get:
+      operationId: finance_supplier_bills_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierBill'
+          description: ''
+    patch:
+      operationId: finance_supplier_bills_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierBill'
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierBill'
+          description: ''
   /api/v1/health/:
     get:
       operationId: health_retrieve
@@ -17,6 +1060,1170 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthStatus'
+          description: ''
+  /api/v1/integrations/export-jobs/:
+    get:
+      operationId: integrations_export_jobs_retrieve
+      tags:
+      - integrations
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportJob'
+          description: ''
+    post:
+      operationId: integrations_export_jobs_create
+      tags:
+      - integrations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExportJob'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportJob'
+          description: ''
+  /api/v1/integrations/import-mappings/:
+    get:
+      operationId: integrations_import_mappings_retrieve
+      tags:
+      - integrations
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportMapping'
+          description: ''
+    post:
+      operationId: integrations_import_mappings_create
+      tags:
+      - integrations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportMapping'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportMapping'
+          description: ''
+  /api/v1/integrations/import-rows/:
+    get:
+      operationId: integrations_import_rows_retrieve
+      tags:
+      - integrations
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportRow'
+          description: ''
+  /api/v1/inventory/adjustments/:
+    get:
+      operationId: inventory_adjustments_retrieve
+      tags:
+      - inventory
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAdjustment'
+          description: ''
+    post:
+      operationId: inventory_adjustments_create
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockAdjustment'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAdjustment'
+          description: ''
+  /api/v1/inventory/adjustments/{id}/:
+    get:
+      operationId: inventory_adjustments_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - inventory
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAdjustment'
+          description: ''
+    patch:
+      operationId: inventory_adjustments_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStockAdjustment'
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAdjustment'
+          description: ''
+  /api/v1/inventory/balances/:
+    get:
+      operationId: inventory_balances_retrieve
+      tags:
+      - inventory
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockBalance'
+          description: ''
+  /api/v1/inventory/counts/:
+    get:
+      operationId: inventory_counts_retrieve
+      tags:
+      - inventory
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockCount'
+          description: ''
+    post:
+      operationId: inventory_counts_create
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockCount'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockCount'
+          description: ''
+  /api/v1/inventory/counts/{id}/:
+    get:
+      operationId: inventory_counts_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - inventory
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockCount'
+          description: ''
+    patch:
+      operationId: inventory_counts_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStockCount'
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockCount'
+          description: ''
+  /api/v1/inventory/movements/:
+    get:
+      operationId: inventory_movements_retrieve
+      tags:
+      - inventory
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockMovement'
+          description: ''
+  /api/v1/inventory/transfers/:
+    get:
+      operationId: inventory_transfers_retrieve
+      tags:
+      - inventory
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransfer'
+          description: ''
+    post:
+      operationId: inventory_transfers_create
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockTransfer'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransfer'
+          description: ''
+  /api/v1/inventory/transfers/{id}/:
+    get:
+      operationId: inventory_transfers_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - inventory
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransfer'
+          description: ''
+    patch:
+      operationId: inventory_transfers_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStockTransfer'
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransfer'
+          description: ''
+  /api/v1/masters/categories/:
+    get:
+      operationId: masters_categories_retrieve
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductCategory'
+          description: ''
+    post:
+      operationId: masters_categories_create
+      tags:
+      - masters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCategory'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductCategory'
+          description: ''
+  /api/v1/masters/customers/:
+    get:
+      operationId: masters_customers_retrieve
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          description: ''
+    post:
+      operationId: masters_customers_create
+      tags:
+      - masters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Customer'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          description: ''
+  /api/v1/masters/customers/{id}/:
+    get:
+      operationId: masters_customers_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          description: ''
+    patch:
+      operationId: masters_customers_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - masters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomer'
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          description: ''
+  /api/v1/masters/import-batches/:
+    get:
+      operationId: masters_import_batches_retrieve
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportBatch'
+          description: ''
+  /api/v1/masters/import-batches/preview-csv/:
+    post:
+      operationId: masters_import_batches_preview_csv_create
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/masters/price-list-items/:
+    get:
+      operationId: masters_price_list_items_retrieve
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceListItem'
+          description: ''
+    post:
+      operationId: masters_price_list_items_create
+      tags:
+      - masters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PriceListItem'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceListItem'
+          description: ''
+  /api/v1/masters/price-lists/:
+    get:
+      operationId: masters_price_lists_retrieve
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceList'
+          description: ''
+    post:
+      operationId: masters_price_lists_create
+      tags:
+      - masters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PriceList'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceList'
+          description: ''
+  /api/v1/masters/products/:
+    get:
+      operationId: masters_products_retrieve
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+    post:
+      operationId: masters_products_create
+      tags:
+      - masters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /api/v1/masters/products/{id}/:
+    get:
+      operationId: masters_products_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+    patch:
+      operationId: masters_products_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - masters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProduct'
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /api/v1/masters/suppliers/:
+    get:
+      operationId: masters_suppliers_retrieve
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+    post:
+      operationId: masters_suppliers_create
+      tags:
+      - masters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Supplier'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+  /api/v1/masters/suppliers/{id}/:
+    get:
+      operationId: masters_suppliers_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+    patch:
+      operationId: masters_suppliers_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - masters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplier'
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+  /api/v1/masters/uom-conversions/:
+    get:
+      operationId: masters_uom_conversions_retrieve
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UomConversion'
+          description: ''
+    post:
+      operationId: masters_uom_conversions_create
+      tags:
+      - masters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UomConversion'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UomConversion'
+          description: ''
+  /api/v1/masters/uoms/:
+    get:
+      operationId: masters_uoms_retrieve
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnitOfMeasure'
+          description: ''
+    post:
+      operationId: masters_uoms_create
+      tags:
+      - masters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnitOfMeasure'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnitOfMeasure'
+          description: ''
+  /api/v1/masters/variants/:
+    get:
+      operationId: masters_variants_retrieve
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductVariant'
+          description: ''
+    post:
+      operationId: masters_variants_create
+      tags:
+      - masters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductVariant'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductVariant'
+          description: ''
+  /api/v1/operations/notification-preferences/:
+    get:
+      operationId: operations_notification_preferences_retrieve
+      tags:
+      - operations
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPreference'
+          description: ''
+    post:
+      operationId: operations_notification_preferences_create
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationPreference'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPreference'
+          description: ''
+  /api/v1/operations/notifications/:
+    get:
+      operationId: operations_notifications_retrieve
+      tags:
+      - operations
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/operations/notifications/{id}/read/:
+    post:
+      operationId: operations_notifications_read_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/operations/reconciliation-runs/:
+    get:
+      operationId: operations_reconciliation_runs_retrieve
+      tags:
+      - operations
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReconciliationRun'
+          description: ''
+  /api/v1/operations/security-events/:
+    get:
+      operationId: operations_security_events_retrieve
+      tags:
+      - operations
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityEvent'
+          description: ''
+  /api/v1/posting/durable-jobs/:
+    get:
+      operationId: posting_durable_jobs_retrieve
+      tags:
+      - posting
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DurableJob'
+          description: ''
+  /api/v1/posting/idempotency-keys/:
+    get:
+      operationId: posting_idempotency_keys_retrieve
+      tags:
+      - posting
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdempotencyKey'
+          description: ''
+  /api/v1/posting/outbox-events/:
+    get:
+      operationId: posting_outbox_events_retrieve
+      tags:
+      - posting
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutboxEvent'
+          description: ''
+  /api/v1/posting/quick-receipt/:
+    post:
+      operationId: posting_quick_receipt_create
+      tags:
+      - posting
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/posting/quick-sale/:
+    post:
+      operationId: posting_quick_sale_create
+      tags:
+      - posting
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/posting/records/:
+    get:
+      operationId: posting_records_retrieve
+      tags:
+      - posting
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostingRecord'
+          description: ''
+  /api/v1/posting/source-links/:
+    get:
+      operationId: posting_source_links_retrieve
+      tags:
+      - posting
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostingSourceLink'
+          description: ''
+  /api/v1/procurement/goods-receipts/:
+    get:
+      operationId: procurement_goods_receipts_retrieve
+      tags:
+      - procurement
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoodsReceipt'
+          description: ''
+    post:
+      operationId: procurement_goods_receipts_create
+      tags:
+      - procurement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoodsReceipt'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoodsReceipt'
+          description: ''
+  /api/v1/procurement/orders/:
+    get:
+      operationId: procurement_orders_retrieve
+      tags:
+      - procurement
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+    post:
+      operationId: procurement_orders_create
+      tags:
+      - procurement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrder'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+  /api/v1/procurement/orders/{id}/:
+    get:
+      operationId: procurement_orders_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - procurement
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+    patch:
+      operationId: procurement_orders_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - procurement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPurchaseOrder'
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+  /api/v1/procurement/requisitions/:
+    get:
+      operationId: procurement_requisitions_retrieve
+      tags:
+      - procurement
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseRequisition'
+          description: ''
+    post:
+      operationId: procurement_requisitions_create
+      tags:
+      - procurement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseRequisition'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseRequisition'
+          description: ''
+  /api/v1/procurement/returns/:
+    get:
+      operationId: procurement_returns_retrieve
+      tags:
+      - procurement
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseReturn'
+          description: ''
+    post:
+      operationId: procurement_returns_create
+      tags:
+      - procurement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseReturn'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseReturn'
           description: ''
   /api/v1/ready/:
     get:
@@ -38,8 +2245,1503 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
           description: ''
+  /api/v1/sales/deliveries/:
+    get:
+      operationId: sales_deliveries_retrieve
+      tags:
+      - sales
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+          description: ''
+    post:
+      operationId: sales_deliveries_create
+      tags:
+      - sales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Delivery'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+          description: ''
+  /api/v1/sales/orders/:
+    get:
+      operationId: sales_orders_retrieve
+      tags:
+      - sales
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesOrder'
+          description: ''
+    post:
+      operationId: sales_orders_create
+      tags:
+      - sales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalesOrder'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesOrder'
+          description: ''
+  /api/v1/sales/orders/{id}/:
+    get:
+      operationId: sales_orders_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - sales
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesOrder'
+          description: ''
+    patch:
+      operationId: sales_orders_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - sales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSalesOrder'
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesOrder'
+          description: ''
+  /api/v1/sales/quotations/:
+    get:
+      operationId: sales_quotations_retrieve
+      tags:
+      - sales
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quotation'
+          description: ''
+    post:
+      operationId: sales_quotations_create
+      tags:
+      - sales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Quotation'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quotation'
+          description: ''
+  /api/v1/sales/reservations/:
+    get:
+      operationId: sales_reservations_retrieve
+      tags:
+      - sales
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockReservation'
+          description: ''
+  /api/v1/sales/returns/:
+    get:
+      operationId: sales_returns_retrieve
+      tags:
+      - sales
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesReturn'
+          description: ''
+    post:
+      operationId: sales_returns_create
+      tags:
+      - sales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalesReturn'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesReturn'
+          description: ''
+  /api/v1/taxation/codes/:
+    get:
+      operationId: taxation_codes_retrieve
+      tags:
+      - taxation
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxCode'
+          description: ''
+    post:
+      operationId: taxation_codes_create
+      tags:
+      - taxation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaxCode'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxCode'
+          description: ''
+  /api/v1/taxation/components/:
+    get:
+      operationId: taxation_components_retrieve
+      tags:
+      - taxation
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentTaxComponent'
+          description: ''
+  /api/v1/taxation/document-sequences/:
+    get:
+      operationId: taxation_document_sequences_retrieve
+      tags:
+      - taxation
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSequence'
+          description: ''
+    post:
+      operationId: taxation_document_sequences_create
+      tags:
+      - taxation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentSequence'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSequence'
+          description: ''
+  /api/v1/taxation/exports/:
+    get:
+      operationId: taxation_exports_retrieve
+      tags:
+      - taxation
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxReportingExport'
+          description: ''
+  /api/v1/taxation/external-documents/:
+    get:
+      operationId: taxation_external_documents_retrieve
+      tags:
+      - taxation
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalTaxDocument'
+          description: ''
+  /api/v1/taxation/external-documents/submit/:
+    post:
+      operationId: taxation_external_documents_submit_create
+      tags:
+      - taxation
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/taxation/rates/:
+    get:
+      operationId: taxation_rates_retrieve
+      tags:
+      - taxation
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxRate'
+          description: ''
+    post:
+      operationId: taxation_rates_create
+      tags:
+      - taxation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaxRate'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxRate'
+          description: ''
+  /api/v1/taxation/registrations/:
+    get:
+      operationId: taxation_registrations_retrieve
+      tags:
+      - taxation
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxRegistration'
+          description: ''
+    post:
+      operationId: taxation_registrations_create
+      tags:
+      - taxation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaxRegistration'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxRegistration'
+          description: ''
+  /api/v1/tenancy/branches/:
+    get:
+      operationId: tenancy_branches_retrieve
+      tags:
+      - tenancy
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Branch'
+          description: ''
+    post:
+      operationId: tenancy_branches_create
+      tags:
+      - tenancy
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Branch'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Branch'
+          description: ''
+  /api/v1/tenancy/branches/{id}/:
+    get:
+      operationId: tenancy_branches_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tenancy
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Branch'
+          description: ''
+    patch:
+      operationId: tenancy_branches_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tenancy
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedBranch'
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Branch'
+          description: ''
+  /api/v1/tenancy/memberships/:
+    get:
+      operationId: tenancy_memberships_retrieve
+      tags:
+      - tenancy
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+  /api/v1/tenancy/warehouses/:
+    get:
+      operationId: tenancy_warehouses_retrieve
+      tags:
+      - tenancy
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+          description: ''
+    post:
+      operationId: tenancy_warehouses_create
+      tags:
+      - tenancy
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Warehouse'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+          description: ''
+  /api/v1/tenancy/warehouses/{id}/:
+    get:
+      operationId: tenancy_warehouses_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tenancy
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+          description: ''
+    patch:
+      operationId: tenancy_warehouses_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tenancy
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedWarehouse'
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+          description: ''
+  /api/v1/workflow/approvals/:
+    get:
+      operationId: workflow_approvals_retrieve
+      tags:
+      - workflow
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalRequest'
+          description: ''
+    post:
+      operationId: workflow_approvals_create
+      tags:
+      - workflow
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalRequest'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalRequest'
+          description: ''
+  /api/v1/workflow/approvals/{id}/decide/:
+    post:
+      operationId: workflow_approvals_decide_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - workflow
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/workflow/definitions/:
+    get:
+      operationId: workflow_definitions_retrieve
+      tags:
+      - workflow
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowDefinition'
+          description: ''
+    post:
+      operationId: workflow_definitions_create
+      tags:
+      - workflow
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkflowDefinition'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowDefinition'
+          description: ''
 components:
   schemas:
+    Account:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+        name:
+          type: string
+          maxLength: 160
+        account_type:
+          $ref: '#/components/schemas/AccountTypeEnum'
+        parent:
+          type: string
+          format: uuid
+          nullable: true
+        posting_allowed:
+          type: boolean
+        is_active:
+          type: boolean
+        control_kind:
+          type: string
+          nullable: true
+          maxLength: 32
+      required:
+      - account_type
+      - code
+      - id
+      - name
+    AccountMapping:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        configuration:
+          type: string
+          format: uuid
+        purpose:
+          type: string
+          maxLength: 60
+        account:
+          type: string
+          format: uuid
+        category:
+          type: string
+          format: uuid
+          nullable: true
+        branch:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - account
+      - configuration
+      - id
+      - purpose
+    AccountTypeEnum:
+      enum:
+      - ASSET
+      - LIABILITY
+      - EQUITY
+      - INCOME
+      - EXPENSE
+      type: string
+      description: |-
+        * `ASSET` - Asset
+        * `LIABILITY` - Liability
+        * `EQUITY` - Equity
+        * `INCOME` - Income
+        * `EXPENSE` - Expense
+    ApprovalRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        workflow:
+          type: string
+          format: uuid
+        purchase_order:
+          type: string
+          format: uuid
+          nullable: true
+        sales_order:
+          type: string
+          format: uuid
+          nullable: true
+        stock_adjustment:
+          type: string
+          format: uuid
+          nullable: true
+        stock_transfer:
+          type: string
+          format: uuid
+          nullable: true
+        requested_by:
+          type: string
+          format: uuid
+          readOnly: true
+        state:
+          type: string
+          readOnly: true
+        record_version:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        reason:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - record_version
+      - requested_by
+      - state
+      - workflow
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        actor_user:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        actor_membership:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        action:
+          type: string
+          readOnly: true
+        target_type:
+          type: string
+          readOnly: true
+        target_id:
+          type: string
+          readOnly: true
+        reason:
+          type: string
+          readOnly: true
+        metadata:
+          readOnly: true
+        request_id:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - actor_membership
+      - actor_user
+      - created_at
+      - id
+      - metadata
+      - reason
+      - request_id
+      - target_id
+      - target_type
+    BillMatch:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        supplier_bill_item:
+          type: string
+          format: uuid
+        goods_receipt_item:
+          type: string
+          format: uuid
+        matched_base_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        recognized_receipt_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        billed_net_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        variance_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+      required:
+      - billed_net_value
+      - goods_receipt_item
+      - id
+      - matched_base_qty
+      - recognized_receipt_value
+      - supplier_bill_item
+      - variance_amount
+    Branch:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+        name:
+          type: string
+          maxLength: 160
+        address: {}
+        state_code:
+          type: string
+          nullable: true
+          maxLength: 10
+        is_active:
+          type: boolean
+        version:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - code
+      - created_at
+      - id
+      - name
+      - updated_at
+      - version
+    ConfigurationVersion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        template:
+          type: string
+          format: uuid
+          nullable: true
+        previous:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ConfigurationVersionStatusEnum'
+          readOnly: true
+        config: {}
+        checksum:
+          type: string
+          maxLength: 64
+        activated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        activated_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        version:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - activated_at
+      - activated_by
+      - checksum
+      - created_at
+      - id
+      - number
+      - status
+      - version
+    ConfigurationVersionStatusEnum:
+      enum:
+      - DRAFT
+      - VALIDATED
+      - ACTIVE
+      - RETIRED
+      type: string
+      description: |-
+        * `DRAFT` - Draft
+        * `VALIDATED` - Validated
+        * `ACTIVE` - Active
+        * `RETIRED` - Retired
+    CreditNote:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        number:
+          type: string
+          nullable: true
+          maxLength: 50
+        document_date:
+          type: string
+          format: date
+        status:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        configuration:
+          type: string
+          format: uuid
+        customer:
+          type: string
+          format: uuid
+        invoice:
+          type: string
+          format: uuid
+        sales_return:
+          type: string
+          format: uuid
+          nullable: true
+        reason:
+          type: string
+        grand_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        posting:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - branch
+      - configuration
+      - customer
+      - document_date
+      - grand_total
+      - id
+      - invoice
+      - posting
+      - reason
+      - status
+      - version
+    CustomFieldDefinition:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        configuration:
+          type: string
+          format: uuid
+        entity_code:
+          type: string
+          maxLength: 60
+        field_key:
+          type: string
+          maxLength: 80
+        label:
+          type: string
+          maxLength: 100
+        field_type:
+          $ref: '#/components/schemas/FieldTypeEnum'
+        required:
+          type: boolean
+        validation: {}
+        display_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - configuration
+      - entity_code
+      - field_key
+      - field_type
+      - id
+      - label
+    Customer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+        name:
+          type: string
+          maxLength: 240
+        legal_name:
+          type: string
+          maxLength: 240
+        gstin:
+          type: string
+          nullable: true
+          maxLength: 15
+        tax_treatment:
+          type: string
+          maxLength: 32
+        payment_terms_days:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        credit_limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          nullable: true
+        price_list:
+          type: string
+          format: uuid
+          nullable: true
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 32
+        is_active:
+          type: boolean
+        custom_data: {}
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - code
+      - id
+      - name
+      - version
+    Delivery:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        number:
+          type: string
+          nullable: true
+          maxLength: 50
+        document_date:
+          type: string
+          format: date
+        status:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        configuration:
+          type: string
+          format: uuid
+        sales_order:
+          type: string
+          format: uuid
+        warehouse:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - branch
+      - configuration
+      - document_date
+      - id
+      - sales_order
+      - status
+      - version
+      - warehouse
+    Document:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 240
+        category:
+          type: string
+          maxLength: 40
+        uploaded_by:
+          type: string
+          format: uuid
+          readOnly: true
+        visibility:
+          type: string
+          maxLength: 24
+        status:
+          type: string
+          readOnly: true
+        current_version:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        retention_until:
+          type: string
+          format: date
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category
+      - created_at
+      - current_version
+      - id
+      - status
+      - title
+      - uploaded_by
+    DocumentCharge:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        sales_order:
+          type: string
+          format: uuid
+          nullable: true
+        purchase_order:
+          type: string
+          format: uuid
+          nullable: true
+        invoice:
+          type: string
+          format: uuid
+          nullable: true
+        supplier_bill:
+          type: string
+          format: uuid
+          nullable: true
+        charge_code:
+          type: string
+          maxLength: 32
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        tax_code:
+          type: string
+          format: uuid
+          nullable: true
+        tax_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        allocation_snapshot: {}
+      required:
+      - amount
+      - charge_code
+      - id
+    DocumentLink:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        document:
+          type: string
+          format: uuid
+        invoice:
+          type: string
+          format: uuid
+          nullable: true
+        supplier_bill:
+          type: string
+          format: uuid
+          nullable: true
+        sales_order:
+          type: string
+          format: uuid
+          nullable: true
+        purchase_order:
+          type: string
+          format: uuid
+          nullable: true
+        delivery:
+          type: string
+          format: uuid
+          nullable: true
+        goods_receipt:
+          type: string
+          format: uuid
+          nullable: true
+        customer:
+          type: string
+          format: uuid
+          nullable: true
+        supplier:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - document
+      - id
+    DocumentSequence:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        tax_profile:
+          type: string
+          format: uuid
+          nullable: true
+        branch:
+          type: string
+          format: uuid
+          nullable: true
+        fiscal_year:
+          type: string
+          format: uuid
+        document_kind:
+          type: string
+          maxLength: 32
+        prefix:
+          type: string
+          maxLength: 20
+        next_number:
+          type: integer
+          readOnly: true
+        is_active:
+          type: boolean
+      required:
+      - document_kind
+      - fiscal_year
+      - id
+      - next_number
+      - prefix
+    DocumentTaxComponent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        invoice_item:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        supplier_bill_item:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        credit_note_item:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        debit_note_item:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        tax_rate:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        component:
+          type: string
+          readOnly: true
+        taxable_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,4})?$
+          readOnly: true
+        tax_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        tax_treatment:
+          type: string
+          readOnly: true
+      required:
+      - component
+      - credit_note_item
+      - debit_note_item
+      - id
+      - invoice_item
+      - rate
+      - supplier_bill_item
+      - tax_amount
+      - tax_rate
+      - tax_treatment
+      - taxable_base
+    DocumentVersion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        document:
+          type: string
+          format: uuid
+        version_no:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        object_key:
+          type: string
+          maxLength: 500
+        mime_type:
+          type: string
+          maxLength: 100
+        size_bytes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        content_hash:
+          type: string
+          maxLength: 64
+        scan_status:
+          type: string
+          readOnly: true
+        uploaded_by:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - content_hash
+      - created_at
+      - document
+      - id
+      - mime_type
+      - object_key
+      - scan_status
+      - size_bytes
+      - uploaded_by
+      - version_no
+    DurableJob:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        job_type:
+          type: string
+          readOnly: true
+        dedupe_key:
+          type: string
+          readOnly: true
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DurableJobStatusEnum'
+          readOnly: true
+        attempts:
+          type: integer
+          readOnly: true
+        max_attempts:
+          type: integer
+          readOnly: true
+        next_run_at:
+          type: string
+          format: date-time
+          readOnly: true
+        last_error_code:
+          type: string
+          readOnly: true
+        completed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - attempts
+      - completed_at
+      - dedupe_key
+      - id
+      - job_type
+      - last_error_code
+      - max_attempts
+      - next_run_at
+      - status
+    DurableJobStatusEnum:
+      enum:
+      - PENDING
+      - LEASED
+      - DONE
+      - FAILED
+      type: string
+      description: |-
+        * `PENDING` - Pending
+        * `LEASED` - Leased
+        * `DONE` - Done
+        * `FAILED` - Failed
+    EntityKindEnum:
+      enum:
+      - CUSTOMER
+      - SUPPLIER
+      - PRODUCT
+      type: string
+      description: |-
+        * `CUSTOMER` - Customer
+        * `SUPPLIER` - Supplier
+        * `PRODUCT` - Product
     ErrorEnvelope:
       type: object
       properties:
@@ -57,6 +3759,247 @@ components:
       - field_errors
       - message
       - request_id
+    ExportJob:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        requested_by:
+          type: string
+          format: uuid
+          readOnly: true
+        report_kind:
+          type: string
+          maxLength: 40
+        filters: {}
+        status:
+          type: string
+          readOnly: true
+        result_document:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - expires_at
+      - id
+      - report_kind
+      - requested_by
+      - result_document
+      - status
+    ExternalTaxDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        tax_registration:
+          type: string
+          format: uuid
+          readOnly: true
+        document_kind:
+          type: string
+          readOnly: true
+        source_type:
+          type: string
+          readOnly: true
+        source_id:
+          type: string
+          format: uuid
+          readOnly: true
+        provider:
+          type: string
+          readOnly: true
+        external_number:
+          type: string
+          readOnly: true
+          nullable: true
+        ack_number:
+          type: string
+          readOnly: true
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ExternalTaxDocumentStatusEnum'
+          readOnly: true
+        registered_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        cancelled_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - ack_number
+      - cancelled_at
+      - document_kind
+      - expires_at
+      - external_number
+      - id
+      - provider
+      - registered_at
+      - source_id
+      - source_type
+      - status
+      - tax_registration
+    ExternalTaxDocumentStatusEnum:
+      enum:
+      - PENDING
+      - SUBMITTED
+      - UNKNOWN
+      - REGISTERED_NOT_POSTED
+      - REGISTERED
+      - REJECTED
+      - CANCELLED
+      type: string
+      description: |-
+        * `PENDING` - Pending
+        * `SUBMITTED` - Submitted
+        * `UNKNOWN` - Unknown
+        * `REGISTERED_NOT_POSTED` - Registered Not Posted
+        * `REGISTERED` - Registered
+        * `REJECTED` - Rejected
+        * `CANCELLED` - Cancelled
+    FieldTypeEnum:
+      enum:
+      - TEXT
+      - INTEGER
+      - DECIMAL
+      - BOOLEAN
+      - DATE
+      - SELECT
+      type: string
+      description: |-
+        * `TEXT` - Text
+        * `INTEGER` - Integer
+        * `DECIMAL` - Decimal
+        * `BOOLEAN` - Boolean
+        * `DATE` - Date
+        * `SELECT` - Select
+    FiscalPeriod:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        fiscal_year:
+          type: string
+          format: uuid
+        period_name:
+          type: string
+          maxLength: 40
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusA27Enum'
+          readOnly: true
+        closed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - closed_at
+      - end_date
+      - fiscal_year
+      - id
+      - period_name
+      - start_date
+      - status
+    FiscalYear:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 40
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/StatusA27Enum'
+      required:
+      - end_date
+      - id
+      - name
+      - start_date
+    GoodsReceipt:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        number:
+          type: string
+          nullable: true
+          maxLength: 50
+        document_date:
+          type: string
+          format: date
+        status:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        configuration:
+          type: string
+          format: uuid
+        purchase_order:
+          type: string
+          format: uuid
+        warehouse:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - branch
+      - configuration
+      - document_date
+      - id
+      - purchase_order
+      - status
+      - version
+      - warehouse
     HealthStatus:
       type: object
       properties:
@@ -64,3 +4007,3136 @@ components:
           type: string
       required:
       - status
+    IdempotencyKey:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        operation:
+          type: string
+          readOnly: true
+        key:
+          type: string
+          readOnly: true
+        actor_membership:
+          type: string
+          format: uuid
+          readOnly: true
+        state:
+          allOf:
+          - $ref: '#/components/schemas/StateEnum'
+          readOnly: true
+        response_status:
+          type: integer
+          readOnly: true
+          nullable: true
+        response_reference:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - actor_membership
+      - completed_at
+      - id
+      - key
+      - operation
+      - response_reference
+      - response_status
+      - state
+    ImportBatch:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        entity_kind:
+          allOf:
+          - $ref: '#/components/schemas/EntityKindEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ImportBatchStatusEnum'
+          readOnly: true
+        file_name:
+          type: string
+          readOnly: true
+        row_count:
+          type: integer
+          readOnly: true
+        error_count:
+          type: integer
+          readOnly: true
+        preview_errors:
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - entity_kind
+      - error_count
+      - file_name
+      - id
+      - preview_errors
+      - row_count
+      - status
+    ImportBatchStatusEnum:
+      enum:
+      - STAGED
+      - VALIDATED
+      - FAILED
+      type: string
+      description: |-
+        * `STAGED` - Staged
+        * `VALIDATED` - Validated
+        * `FAILED` - Failed
+    ImportMapping:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 50
+        entity_type:
+          type: string
+          maxLength: 40
+        mapping_version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        mapping: {}
+        is_active:
+          type: boolean
+      required:
+      - code
+      - entity_type
+      - id
+      - mapping_version
+    ImportRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        batch:
+          type: string
+          format: uuid
+          readOnly: true
+        row_no:
+          type: integer
+          readOnly: true
+        normalized_data:
+          readOnly: true
+        validation_errors:
+          readOnly: true
+        status:
+          type: string
+          readOnly: true
+        target_reference:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+      required:
+      - batch
+      - id
+      - normalized_data
+      - row_no
+      - status
+      - target_reference
+      - validation_errors
+    Invoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        number:
+          type: string
+          nullable: true
+          maxLength: 50
+        document_date:
+          type: string
+          format: date
+        due_date:
+          type: string
+          format: date
+        status:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        configuration:
+          type: string
+          format: uuid
+        customer:
+          type: string
+          format: uuid
+        sales_order:
+          type: string
+          format: uuid
+          nullable: true
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        discount_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        freight_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        taxable_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        tax_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        round_off:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        grand_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        posting:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        posted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        notes:
+          type: string
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - branch
+      - configuration
+      - customer
+      - discount_total
+      - document_date
+      - due_date
+      - freight_total
+      - grand_total
+      - id
+      - posted_at
+      - posting
+      - round_off
+      - status
+      - subtotal
+      - tax_total
+      - taxable_total
+      - version
+    ItemKindEnum:
+      enum:
+      - STOCK
+      - SERVICE
+      type: string
+      description: |-
+        * `STOCK` - Stock
+        * `SERVICE` - Service
+    JournalEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        number:
+          type: string
+          readOnly: true
+        fiscal_period:
+          type: string
+          format: uuid
+          readOnly: true
+        posting_id:
+          type: string
+          format: uuid
+          readOnly: true
+        entry_date:
+          type: string
+          format: date
+          readOnly: true
+        posted_at:
+          type: string
+          format: date-time
+          readOnly: true
+        currency:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/JournalEntryStatusEnum'
+          readOnly: true
+        reversal_of:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+      required:
+      - branch
+      - currency
+      - description
+      - entry_date
+      - fiscal_period
+      - id
+      - number
+      - posted_at
+      - posting_id
+      - reversal_of
+      - status
+    JournalEntryStatusEnum:
+      enum:
+      - DRAFT
+      - POSTED
+      type: string
+      description: |-
+        * `DRAFT` - Draft
+        * `POSTED` - Posted
+    Membership:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        user:
+          type: string
+          format: uuid
+          readOnly: true
+        staff_username:
+          type: string
+          nullable: true
+          maxLength: 80
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MembershipStatusEnum'
+          readOnly: true
+        joined_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - joined_at
+      - status
+      - updated_at
+      - user
+    MembershipStatusEnum:
+      enum:
+      - INVITED
+      - ACTIVE
+      - SUSPENDED
+      - REVOKED
+      type: string
+      description: |-
+        * `INVITED` - Invited
+        * `ACTIVE` - Active
+        * `SUSPENDED` - Suspended
+        * `REVOKED` - Revoked
+    MovementKindEnum:
+      enum:
+      - OPENING
+      - RECEIPT
+      - ISSUE
+      - TRANSFER_OUT
+      - TRANSFER_IN
+      - SALES_RETURN
+      - PURCHASE_RETURN
+      - ADJUSTMENT
+      - VALUE_ADJUST
+      type: string
+      description: |-
+        * `OPENING` - Opening
+        * `RECEIPT` - Receipt
+        * `ISSUE` - Issue
+        * `TRANSFER_OUT` - Transfer Out
+        * `TRANSFER_IN` - Transfer In
+        * `SALES_RETURN` - Sales Return
+        * `PURCHASE_RETURN` - Purchase Return
+        * `ADJUSTMENT` - Adjustment
+        * `VALUE_ADJUST` - Value Adjustment
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        recipient:
+          type: string
+          format: uuid
+          readOnly: true
+        event:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        kind:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        message:
+          type: string
+          readOnly: true
+        action_reference:
+          type: string
+          readOnly: true
+        read_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        status:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action_reference
+      - created_at
+      - event
+      - id
+      - kind
+      - message
+      - read_at
+      - recipient
+      - status
+      - title
+    NotificationPreference:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        membership:
+          type: string
+          format: uuid
+          readOnly: true
+        event_kind:
+          type: string
+          maxLength: 60
+        channel:
+          type: string
+          maxLength: 24
+        enabled:
+          type: boolean
+      required:
+      - channel
+      - event_kind
+      - id
+      - membership
+    OpenItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        direction:
+          allOf:
+          - $ref: '#/components/schemas/OpenItemDirectionEnum'
+          readOnly: true
+        invoice:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        supplier_bill:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        customer:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        supplier:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        currency:
+          type: string
+          readOnly: true
+        original_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        outstanding_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        issue_date:
+          type: string
+          format: date
+          readOnly: true
+        due_date:
+          type: string
+          format: date
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OpenItemStatusEnum'
+          readOnly: true
+      required:
+      - currency
+      - customer
+      - direction
+      - due_date
+      - id
+      - invoice
+      - issue_date
+      - original_amount
+      - outstanding_amount
+      - status
+      - supplier
+      - supplier_bill
+    OpenItemAdjustment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        open_item:
+          type: string
+          format: uuid
+          readOnly: true
+        credit_note:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        debit_note:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        reversal_of:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        action:
+          allOf:
+          - $ref: '#/components/schemas/OpenItemAdjustmentActionEnum'
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        effective_date:
+          type: string
+          format: date
+          readOnly: true
+        posting:
+          type: string
+          format: uuid
+          readOnly: true
+      required:
+      - action
+      - amount
+      - credit_note
+      - debit_note
+      - effective_date
+      - id
+      - open_item
+      - posting
+      - reversal_of
+    OpenItemAdjustmentActionEnum:
+      enum:
+      - CREDIT_NOTE
+      - DEBIT_NOTE
+      - REVERSAL
+      type: string
+      description: |-
+        * `CREDIT_NOTE` - Credit Note
+        * `DEBIT_NOTE` - Debit Note
+        * `REVERSAL` - Reversal
+    OpenItemDirectionEnum:
+      enum:
+      - AR
+      - AP
+      type: string
+      description: |-
+        * `AR` - Receivable
+        * `AP` - Payable
+    OpenItemStatusEnum:
+      enum:
+      - OPEN
+      - PARTIAL
+      - SETTLED
+      type: string
+      description: |-
+        * `OPEN` - Open
+        * `PARTIAL` - Partial
+        * `SETTLED` - Settled
+    OrganizationModule:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        configuration:
+          type: string
+          format: uuid
+        module:
+          type: string
+          format: uuid
+        enabled:
+          type: boolean
+        settings: {}
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - configuration
+      - id
+      - module
+      - version
+    OrganizationSettings:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        timezone:
+          type: string
+          maxLength: 64
+        fiscal_year_start_month:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        default_currency:
+          type: string
+          maxLength: 3
+        locale:
+          type: string
+          maxLength: 20
+        active_config:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        default_branch:
+          type: string
+          format: uuid
+          nullable: true
+        settings: {}
+        version:
+          type: integer
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - active_config
+      - id
+      - updated_at
+      - version
+    OutboxEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        event_type:
+          type: string
+          readOnly: true
+        schema_version:
+          type: integer
+          readOnly: true
+        aggregate_type:
+          type: string
+          readOnly: true
+        aggregate_id:
+          type: string
+          format: uuid
+          readOnly: true
+        occurred_at:
+          type: string
+          format: date-time
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OutboxEventStatusEnum'
+          readOnly: true
+        attempts:
+          type: integer
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - aggregate_id
+      - aggregate_type
+      - attempts
+      - event_type
+      - id
+      - occurred_at
+      - published_at
+      - schema_version
+      - status
+    OutboxEventStatusEnum:
+      enum:
+      - PENDING
+      - PUBLISHED
+      - FAILED
+      type: string
+      description: |-
+        * `PENDING` - Pending
+        * `PUBLISHED` - Published
+        * `FAILED` - Failed
+    PatchedBranch:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+        name:
+          type: string
+          maxLength: 160
+        address: {}
+        state_code:
+          type: string
+          nullable: true
+          maxLength: 10
+        is_active:
+          type: boolean
+        version:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedCustomer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+        name:
+          type: string
+          maxLength: 240
+        legal_name:
+          type: string
+          maxLength: 240
+        gstin:
+          type: string
+          nullable: true
+          maxLength: 15
+        tax_treatment:
+          type: string
+          maxLength: 32
+        payment_terms_days:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        credit_limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          nullable: true
+        price_list:
+          type: string
+          format: uuid
+          nullable: true
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 32
+        is_active:
+          type: boolean
+        custom_data: {}
+        version:
+          type: integer
+          readOnly: true
+    PatchedDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 240
+        category:
+          type: string
+          maxLength: 40
+        uploaded_by:
+          type: string
+          format: uuid
+          readOnly: true
+        visibility:
+          type: string
+          maxLength: 24
+        status:
+          type: string
+          readOnly: true
+        current_version:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        retention_until:
+          type: string
+          format: date
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedInvoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        number:
+          type: string
+          nullable: true
+          maxLength: 50
+        document_date:
+          type: string
+          format: date
+        due_date:
+          type: string
+          format: date
+        status:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        configuration:
+          type: string
+          format: uuid
+        customer:
+          type: string
+          format: uuid
+        sales_order:
+          type: string
+          format: uuid
+          nullable: true
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        discount_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        freight_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        taxable_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        tax_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        round_off:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        grand_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        posting:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        posted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        notes:
+          type: string
+        version:
+          type: integer
+          readOnly: true
+    PatchedOrganizationSettings:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        timezone:
+          type: string
+          maxLength: 64
+        fiscal_year_start_month:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        default_currency:
+          type: string
+          maxLength: 3
+        locale:
+          type: string
+          maxLength: 20
+        active_config:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        default_branch:
+          type: string
+          format: uuid
+          nullable: true
+        settings: {}
+        version:
+          type: integer
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedProduct:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+        name:
+          type: string
+          maxLength: 240
+        category:
+          type: string
+          format: uuid
+          nullable: true
+        description:
+          type: string
+        item_kind:
+          $ref: '#/components/schemas/ItemKindEnum'
+        is_active:
+          type: boolean
+        custom_data: {}
+        version:
+          type: integer
+          readOnly: true
+    PatchedPurchaseOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        number:
+          type: string
+          nullable: true
+          maxLength: 50
+        document_date:
+          type: string
+          format: date
+        status:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        configuration:
+          type: string
+          format: uuid
+        supplier:
+          type: string
+          format: uuid
+        grand_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        notes:
+          type: string
+        version:
+          type: integer
+          readOnly: true
+    PatchedSalesOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        number:
+          type: string
+          nullable: true
+          maxLength: 50
+        document_date:
+          type: string
+          format: date
+        status:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        configuration:
+          type: string
+          format: uuid
+        customer:
+          type: string
+          format: uuid
+        price_list:
+          type: string
+          format: uuid
+          nullable: true
+        grand_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        notes:
+          type: string
+        version:
+          type: integer
+          readOnly: true
+    PatchedStockAdjustment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        warehouse:
+          type: string
+          format: uuid
+        number:
+          type: string
+          maxLength: 50
+        adjustment_date:
+          type: string
+          format: date
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StockAdjustmentStatusEnum'
+          readOnly: true
+        reason:
+          type: string
+        version:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedStockCount:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        warehouse:
+          type: string
+          format: uuid
+        number:
+          type: string
+          maxLength: 50
+        count_date:
+          type: string
+          format: date
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StockCountStatusEnum'
+          readOnly: true
+        requested_by:
+          type: string
+          format: uuid
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedStockTransfer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        from_warehouse:
+          type: string
+          format: uuid
+        to_warehouse:
+          type: string
+          format: uuid
+        number:
+          type: string
+          maxLength: 50
+        transfer_date:
+          type: string
+          format: date
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StockTransferStatusEnum'
+          readOnly: true
+        requested_by:
+          type: string
+          format: uuid
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedSupplier:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+        name:
+          type: string
+          maxLength: 240
+        legal_name:
+          type: string
+          maxLength: 240
+        gstin:
+          type: string
+          nullable: true
+          maxLength: 15
+        tax_treatment:
+          type: string
+          maxLength: 32
+        payment_terms_days:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 32
+        is_active:
+          type: boolean
+        custom_data: {}
+        version:
+          type: integer
+          readOnly: true
+    PatchedSupplierBill:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        number:
+          type: string
+          nullable: true
+          maxLength: 50
+        document_date:
+          type: string
+          format: date
+        supplier_invoice_number:
+          type: string
+          maxLength: 100
+        supplier_invoice_date:
+          type: string
+          format: date
+        supplier_fiscal_year:
+          type: string
+          maxLength: 16
+        due_date:
+          type: string
+          format: date
+        status:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        configuration:
+          type: string
+          format: uuid
+        supplier:
+          type: string
+          format: uuid
+        purchase_order:
+          type: string
+          format: uuid
+          nullable: true
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        discount_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        freight_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        taxable_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        tax_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        round_off:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        grand_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        posting:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        notes:
+          type: string
+        version:
+          type: integer
+          readOnly: true
+    PatchedWarehouse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 40
+        name:
+          type: string
+          maxLength: 160
+        warehouse_type:
+          $ref: '#/components/schemas/WarehouseTypeEnum'
+        address: {}
+        is_active:
+          type: boolean
+        version:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        number:
+          type: string
+          nullable: true
+          maxLength: 50
+        document_date:
+          type: string
+          format: date
+        value_date:
+          type: string
+          format: date
+        status:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        configuration:
+          type: string
+          format: uuid
+        direction:
+          $ref: '#/components/schemas/PaymentDirectionEnum'
+        customer:
+          type: string
+          format: uuid
+          nullable: true
+        supplier:
+          type: string
+          format: uuid
+          nullable: true
+        cash_bank_account:
+          type: string
+          format: uuid
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        payment_method:
+          type: string
+          maxLength: 24
+        external_ref:
+          type: string
+          nullable: true
+          maxLength: 120
+        posting:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - amount
+      - branch
+      - cash_bank_account
+      - configuration
+      - direction
+      - document_date
+      - id
+      - payment_method
+      - posting
+      - status
+      - value_date
+      - version
+    PaymentAllocation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        payment:
+          type: string
+          format: uuid
+          readOnly: true
+        open_item:
+          type: string
+          format: uuid
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        allocation_date:
+          type: string
+          format: date
+          readOnly: true
+        action:
+          allOf:
+          - $ref: '#/components/schemas/PaymentAllocationActionEnum'
+          readOnly: true
+        reversal_of:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        posting:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+      required:
+      - action
+      - allocation_date
+      - amount
+      - id
+      - open_item
+      - payment
+      - posting
+      - reversal_of
+    PaymentAllocationActionEnum:
+      enum:
+      - APPLY
+      - REVERSE
+      type: string
+      description: |-
+        * `APPLY` - Apply
+        * `REVERSE` - Reverse
+    PaymentDirectionEnum:
+      enum:
+      - INBOUND
+      - OUTBOUND
+      type: string
+      description: |-
+        * `INBOUND` - Inbound
+        * `OUTBOUND` - Outbound
+    PostingRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        operation:
+          type: string
+          readOnly: true
+        idempotency:
+          type: string
+          format: uuid
+          readOnly: true
+        posting_date:
+          type: string
+          format: date
+          readOnly: true
+        posted_at:
+          type: string
+          format: date-time
+          readOnly: true
+        actor_membership:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        correlation_id:
+          type: string
+          format: uuid
+          readOnly: true
+        reverses_posting:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+      required:
+      - actor_membership
+      - correlation_id
+      - id
+      - idempotency
+      - operation
+      - posted_at
+      - posting_date
+      - reverses_posting
+    PostingSourceLink:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        posting:
+          type: string
+          format: uuid
+          readOnly: true
+        source_action:
+          type: string
+          readOnly: true
+        goods_receipt:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        delivery:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        invoice:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        supplier_bill:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        payment:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        payment_allocation:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        open_item_adjustment:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        credit_note:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        purchase_return:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        sales_return:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        purchase_debit_note:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        transfer:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        stock_count:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        stock_adjustment:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        import_batch:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+      required:
+      - credit_note
+      - delivery
+      - goods_receipt
+      - id
+      - import_batch
+      - invoice
+      - open_item_adjustment
+      - payment
+      - payment_allocation
+      - posting
+      - purchase_debit_note
+      - purchase_return
+      - sales_return
+      - source_action
+      - stock_adjustment
+      - stock_count
+      - supplier_bill
+      - transfer
+    PriceList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+        name:
+          type: string
+          maxLength: 100
+        currency:
+          type: string
+          maxLength: 3
+        valid_from:
+          type: string
+          format: date
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+        is_active:
+          type: boolean
+      required:
+      - code
+      - id
+      - name
+      - valid_from
+    PriceListItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        price_list:
+          type: string
+          format: uuid
+        variant:
+          type: string
+          format: uuid
+        uom:
+          type: string
+          format: uuid
+        min_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        valid_from:
+          type: string
+          format: date
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - id
+      - price_list
+      - unit_price
+      - uom
+      - valid_from
+      - variant
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+        name:
+          type: string
+          maxLength: 240
+        category:
+          type: string
+          format: uuid
+          nullable: true
+        description:
+          type: string
+        item_kind:
+          $ref: '#/components/schemas/ItemKindEnum'
+        is_active:
+          type: boolean
+        custom_data: {}
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - code
+      - id
+      - name
+      - version
+    ProductCategory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+        name:
+          type: string
+          maxLength: 160
+        parent:
+          type: string
+          format: uuid
+          nullable: true
+        is_active:
+          type: boolean
+      required:
+      - code
+      - id
+      - name
+    ProductVariant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        product:
+          type: string
+          format: uuid
+        sku:
+          type: string
+          maxLength: 80
+        name:
+          type: string
+          maxLength: 160
+        barcode:
+          type: string
+          nullable: true
+          maxLength: 80
+        base_uom:
+          type: string
+          format: uuid
+        attributes: {}
+        reorder_level:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        tracking_mode:
+          type: string
+          maxLength: 24
+        is_active:
+          type: boolean
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - base_uom
+      - id
+      - product
+      - sku
+      - version
+    PurchaseDebitNote:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        number:
+          type: string
+          nullable: true
+          maxLength: 50
+        document_date:
+          type: string
+          format: date
+        status:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        configuration:
+          type: string
+          format: uuid
+        supplier:
+          type: string
+          format: uuid
+        supplier_bill:
+          type: string
+          format: uuid
+        purchase_return:
+          type: string
+          format: uuid
+          nullable: true
+        reason:
+          type: string
+        grand_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        posting:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - branch
+      - configuration
+      - document_date
+      - grand_total
+      - id
+      - posting
+      - reason
+      - status
+      - supplier
+      - supplier_bill
+      - version
+    PurchaseOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        number:
+          type: string
+          nullable: true
+          maxLength: 50
+        document_date:
+          type: string
+          format: date
+        status:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        configuration:
+          type: string
+          format: uuid
+        supplier:
+          type: string
+          format: uuid
+        grand_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        notes:
+          type: string
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - branch
+      - configuration
+      - document_date
+      - grand_total
+      - id
+      - status
+      - supplier
+      - version
+    PurchaseRequisition:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        warehouse:
+          type: string
+          format: uuid
+        requested_by:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: string
+          nullable: true
+          maxLength: 50
+        document_date:
+          type: string
+          format: date
+        status:
+          type: string
+          readOnly: true
+        need_by:
+          type: string
+          format: date
+          nullable: true
+        reason:
+          type: string
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - branch
+      - document_date
+      - id
+      - requested_by
+      - status
+      - version
+      - warehouse
+    PurchaseReturn:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        number:
+          type: string
+          nullable: true
+          maxLength: 50
+        document_date:
+          type: string
+          format: date
+        status:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        configuration:
+          type: string
+          format: uuid
+        supplier:
+          type: string
+          format: uuid
+        goods_receipt:
+          type: string
+          format: uuid
+        warehouse:
+          type: string
+          format: uuid
+        reason:
+          type: string
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - branch
+      - configuration
+      - document_date
+      - goods_receipt
+      - id
+      - reason
+      - status
+      - supplier
+      - version
+      - warehouse
+    Quotation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        number:
+          type: string
+          nullable: true
+          maxLength: 50
+        document_date:
+          type: string
+          format: date
+        valid_until:
+          type: string
+          format: date
+          nullable: true
+        status:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        configuration:
+          type: string
+          format: uuid
+        customer:
+          type: string
+          format: uuid
+        price_list:
+          type: string
+          format: uuid
+          nullable: true
+        grand_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        notes:
+          type: string
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - branch
+      - configuration
+      - customer
+      - document_date
+      - grand_total
+      - id
+      - status
+      - version
+    ReconciliationRun:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        run_kind:
+          type: string
+          readOnly: true
+        as_of_date:
+          type: string
+          format: date
+          readOnly: true
+        status:
+          type: string
+          readOnly: true
+        discrepancy_count:
+          type: integer
+          readOnly: true
+        summary:
+          readOnly: true
+        started_at:
+          type: string
+          format: date-time
+          readOnly: true
+        completed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - as_of_date
+      - completed_at
+      - discrepancy_count
+      - id
+      - run_kind
+      - started_at
+      - status
+      - summary
+    Role:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 80
+        name:
+          type: string
+          maxLength: 120
+        description:
+          type: string
+        is_system:
+          type: boolean
+          readOnly: true
+        is_active:
+          type: boolean
+      required:
+      - code
+      - id
+      - is_system
+      - name
+    RolePermission:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        role:
+          type: string
+          format: uuid
+        permission:
+          type: string
+          format: uuid
+      required:
+      - id
+      - permission
+      - role
+    SalesOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        number:
+          type: string
+          nullable: true
+          maxLength: 50
+        document_date:
+          type: string
+          format: date
+        status:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        configuration:
+          type: string
+          format: uuid
+        customer:
+          type: string
+          format: uuid
+        price_list:
+          type: string
+          format: uuid
+          nullable: true
+        grand_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        notes:
+          type: string
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - branch
+      - configuration
+      - customer
+      - document_date
+      - grand_total
+      - id
+      - status
+      - version
+    SalesReturn:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        number:
+          type: string
+          nullable: true
+          maxLength: 50
+        document_date:
+          type: string
+          format: date
+        status:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        configuration:
+          type: string
+          format: uuid
+        customer:
+          type: string
+          format: uuid
+        delivery:
+          type: string
+          format: uuid
+          nullable: true
+        warehouse:
+          type: string
+          format: uuid
+        reason:
+          type: string
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - branch
+      - configuration
+      - customer
+      - document_date
+      - id
+      - reason
+      - status
+      - version
+      - warehouse
+    ScopeTypeEnum:
+      enum:
+      - ORG
+      - BRANCH
+      - WAREHOUSE
+      type: string
+      description: |-
+        * `ORG` - Organization
+        * `BRANCH` - Branch
+        * `WAREHOUSE` - Warehouse
+    SecurityEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        actor_user:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        event_type:
+          type: string
+          readOnly: true
+        occurred_at:
+          type: string
+          format: date-time
+          readOnly: true
+        risk_level:
+          type: string
+          readOnly: true
+        correlation_id:
+          type: string
+          format: uuid
+          readOnly: true
+        metadata:
+          readOnly: true
+      required:
+      - actor_user
+      - correlation_id
+      - event_type
+      - id
+      - metadata
+      - occurred_at
+      - risk_level
+    StateEnum:
+      enum:
+      - STARTED
+      - COMPLETED
+      - FAILED
+      type: string
+      description: |-
+        * `STARTED` - Started
+        * `COMPLETED` - Completed
+        * `FAILED` - Failed
+    StatusA27Enum:
+      enum:
+      - OPEN
+      - CLOSING
+      - CLOSED
+      - LOCKED
+      type: string
+      description: |-
+        * `OPEN` - Open
+        * `CLOSING` - Closing
+        * `CLOSED` - Closed
+        * `LOCKED` - Locked
+    StockAdjustment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        warehouse:
+          type: string
+          format: uuid
+        number:
+          type: string
+          maxLength: 50
+        adjustment_date:
+          type: string
+          format: date
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StockAdjustmentStatusEnum'
+          readOnly: true
+        reason:
+          type: string
+        version:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - adjustment_date
+      - created_at
+      - id
+      - number
+      - reason
+      - status
+      - version
+      - warehouse
+    StockAdjustmentStatusEnum:
+      enum:
+      - DRAFT
+      - APPROVED
+      - POSTED
+      - CANCELLED
+      type: string
+      description: |-
+        * `DRAFT` - Draft
+        * `APPROVED` - Approved
+        * `POSTED` - Posted
+        * `CANCELLED` - Cancelled
+    StockBalance:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        warehouse:
+          type: string
+          format: uuid
+          readOnly: true
+        variant:
+          type: string
+          format: uuid
+          readOnly: true
+        on_hand:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          readOnly: true
+        reserved:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          readOnly: true
+        inventory_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        avg_unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        last_movement_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - avg_unit_cost
+      - id
+      - inventory_value
+      - last_movement_at
+      - on_hand
+      - reserved
+      - variant
+      - version
+      - warehouse
+    StockCount:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        warehouse:
+          type: string
+          format: uuid
+        number:
+          type: string
+          maxLength: 50
+        count_date:
+          type: string
+          format: date
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StockCountStatusEnum'
+          readOnly: true
+        requested_by:
+          type: string
+          format: uuid
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - count_date
+      - created_at
+      - id
+      - number
+      - requested_by
+      - status
+      - version
+      - warehouse
+    StockCountStatusEnum:
+      enum:
+      - DRAFT
+      - COUNTING
+      - REVIEWED
+      - POSTED
+      - CANCELLED
+      type: string
+      description: |-
+        * `DRAFT` - Draft
+        * `COUNTING` - Counting
+        * `REVIEWED` - Reviewed
+        * `POSTED` - Posted
+        * `CANCELLED` - Cancelled
+    StockMovement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        warehouse:
+          type: string
+          format: uuid
+          readOnly: true
+        variant:
+          type: string
+          format: uuid
+          readOnly: true
+        base_qty_delta:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          readOnly: true
+        value_delta:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        movement_kind:
+          allOf:
+          - $ref: '#/components/schemas/MovementKindEnum'
+          readOnly: true
+        effective_date:
+          type: string
+          format: date
+          readOnly: true
+        posted_at:
+          type: string
+          format: date-time
+          readOnly: true
+        posting_id:
+          type: string
+          format: uuid
+          readOnly: true
+      required:
+      - base_qty_delta
+      - effective_date
+      - id
+      - movement_kind
+      - posted_at
+      - posting_id
+      - unit_cost
+      - value_delta
+      - variant
+      - warehouse
+    StockReservation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        sales_order_item:
+          type: string
+          format: uuid
+          readOnly: true
+        warehouse:
+          type: string
+          format: uuid
+          readOnly: true
+        variant:
+          type: string
+          format: uuid
+          readOnly: true
+        reserved_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          readOnly: true
+        consumed_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          readOnly: true
+        released_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          readOnly: true
+        status:
+          type: string
+          readOnly: true
+      required:
+      - consumed_qty
+      - id
+      - released_qty
+      - reserved_qty
+      - sales_order_item
+      - status
+      - variant
+      - warehouse
+    StockTransfer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        from_warehouse:
+          type: string
+          format: uuid
+        to_warehouse:
+          type: string
+          format: uuid
+        number:
+          type: string
+          maxLength: 50
+        transfer_date:
+          type: string
+          format: date
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StockTransferStatusEnum'
+          readOnly: true
+        requested_by:
+          type: string
+          format: uuid
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - from_warehouse
+      - id
+      - number
+      - requested_by
+      - status
+      - to_warehouse
+      - transfer_date
+      - version
+    StockTransferStatusEnum:
+      enum:
+      - DRAFT
+      - APPROVED
+      - IN_TRANSIT
+      - RECEIVED
+      - CANCELLED
+      type: string
+      description: |-
+        * `DRAFT` - Draft
+        * `APPROVED` - Approved
+        * `IN_TRANSIT` - In Transit
+        * `RECEIVED` - Received
+        * `CANCELLED` - Cancelled
+    Supplier:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+        name:
+          type: string
+          maxLength: 240
+        legal_name:
+          type: string
+          maxLength: 240
+        gstin:
+          type: string
+          nullable: true
+          maxLength: 15
+        tax_treatment:
+          type: string
+          maxLength: 32
+        payment_terms_days:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 32
+        is_active:
+          type: boolean
+        custom_data: {}
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - code
+      - id
+      - name
+      - version
+    SupplierBill:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        number:
+          type: string
+          nullable: true
+          maxLength: 50
+        document_date:
+          type: string
+          format: date
+        supplier_invoice_number:
+          type: string
+          maxLength: 100
+        supplier_invoice_date:
+          type: string
+          format: date
+        supplier_fiscal_year:
+          type: string
+          maxLength: 16
+        due_date:
+          type: string
+          format: date
+        status:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        configuration:
+          type: string
+          format: uuid
+        supplier:
+          type: string
+          format: uuid
+        purchase_order:
+          type: string
+          format: uuid
+          nullable: true
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        discount_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        freight_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        taxable_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        tax_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        round_off:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        grand_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        posting:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        notes:
+          type: string
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - branch
+      - configuration
+      - discount_total
+      - document_date
+      - due_date
+      - freight_total
+      - grand_total
+      - id
+      - posting
+      - round_off
+      - status
+      - subtotal
+      - supplier
+      - supplier_invoice_date
+      - supplier_invoice_number
+      - tax_total
+      - taxable_total
+      - version
+    TaxCode:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+        hsn_sac:
+          type: string
+          maxLength: 16
+        description:
+          type: string
+          maxLength: 200
+        item_kind:
+          type: string
+          maxLength: 24
+        is_active:
+          type: boolean
+      required:
+      - code
+      - id
+    TaxRate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        tax_code:
+          type: string
+          format: uuid
+        component:
+          type: string
+          maxLength: 24
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,4})?$
+        effective_from:
+          type: string
+          format: date
+        effective_to:
+          type: string
+          format: date
+          nullable: true
+        treatment:
+          type: string
+          maxLength: 32
+        approval_reference:
+          type: string
+          maxLength: 100
+      required:
+      - approval_reference
+      - component
+      - effective_from
+      - id
+      - rate
+      - tax_code
+      - treatment
+    TaxRegistration:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+          nullable: true
+        gstin:
+          type: string
+          nullable: true
+          maxLength: 15
+        legal_name:
+          type: string
+          maxLength: 240
+        state_code:
+          type: string
+          maxLength: 10
+        tax_status:
+          type: string
+          maxLength: 24
+        registration_type:
+          type: string
+          maxLength: 32
+        eligibility: {}
+        effective_from:
+          type: string
+          format: date
+        effective_to:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - effective_from
+      - id
+      - legal_name
+      - state_code
+    TaxReportingExport:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        tax_registration:
+          type: string
+          format: uuid
+          readOnly: true
+        from_date:
+          type: string
+          format: date
+          readOnly: true
+        to_date:
+          type: string
+          format: date
+          readOnly: true
+        report_kind:
+          type: string
+          readOnly: true
+        status:
+          type: string
+          readOnly: true
+        generated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - from_date
+      - generated_at
+      - id
+      - report_kind
+      - status
+      - tax_registration
+      - to_date
+    UnitOfMeasure:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 24
+        label:
+          type: string
+          maxLength: 80
+        dimension:
+          type: string
+          maxLength: 32
+        decimal_places:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_active:
+          type: boolean
+      required:
+      - code
+      - id
+      - label
+    UomConversion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        variant:
+          type: string
+          format: uuid
+        from_uom:
+          type: string
+          format: uuid
+        to_uom:
+          type: string
+          format: uuid
+        factor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        effective_from:
+          type: string
+          format: date
+        effective_to:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - effective_from
+      - factor
+      - from_uom
+      - id
+      - to_uom
+      - variant
+    UserRole:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        membership:
+          type: string
+          format: uuid
+        role:
+          type: string
+          format: uuid
+        scope_type:
+          $ref: '#/components/schemas/ScopeTypeEnum'
+        branch:
+          type: string
+          format: uuid
+          nullable: true
+        warehouse:
+          type: string
+          format: uuid
+          nullable: true
+        granted_by:
+          type: string
+          format: uuid
+          readOnly: true
+        granted_at:
+          type: string
+          format: date-time
+          readOnly: true
+        revoked_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - granted_at
+      - granted_by
+      - id
+      - membership
+      - revoked_at
+      - role
+      - scope_type
+    Warehouse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        branch:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 40
+        name:
+          type: string
+          maxLength: 160
+        warehouse_type:
+          $ref: '#/components/schemas/WarehouseTypeEnum'
+        address: {}
+        is_active:
+          type: boolean
+        version:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - branch
+      - code
+      - created_at
+      - id
+      - name
+      - updated_at
+      - version
+    WarehouseTypeEnum:
+      enum:
+      - MAIN
+      - YARD
+      - TRANSIT
+      - DAMAGE
+      type: string
+      description: |-
+        * `MAIN` - Main
+        * `YARD` - Yard
+        * `TRANSIT` - Transit
+        * `DAMAGE` - Damage
+    WorkflowDefinition:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        configuration:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 80
+        entity_type:
+          type: string
+          maxLength: 40
+        profile_code:
+          type: string
+          maxLength: 60
+        is_active:
+          type: boolean
+      required:
+      - code
+      - configuration
+      - entity_type
+      - id
+      - profile_code
+  securitySchemes:
+    cookieSession:
+      type: apiKey
+      in: cookie
+      name: sessionid
