@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "apps.tenancy",
     "apps.access",
     "apps.configuration",
+    "apps.masters",
 ]
 
 MIDDLEWARE = [
