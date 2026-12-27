@@ -1,0 +1,66 @@
+openapi: 3.0.3
+info:
+  title: Arvo ERP API
+  version: 0.1.0
+  description: Foundation API contract (health and readiness only; M0 gate pending).
+paths:
+  /api/v1/health/:
+    get:
+      operationId: health_retrieve
+      tags:
+      - health
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+          description: ''
+  /api/v1/ready/:
+    get:
+      operationId: ready_retrieve
+      tags:
+      - ready
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: ''
+components:
+  schemas:
+    ErrorEnvelope:
+      type: object
+      properties:
+        error_code:
+          type: string
+        message:
+          type: string
+        field_errors:
+          type: object
+          additionalProperties: {}
+        request_id:
+          type: string
+      required:
+      - error_code
+      - field_errors
+      - message
+      - request_id
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+      - status

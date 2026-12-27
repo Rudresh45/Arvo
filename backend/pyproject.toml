@@ -1,0 +1,29 @@
+[project]
+name = "arvo-backend"
+version = "0.1.0"
+description = "Arvo ERP modular monolith backend foundation"
+requires-python = "==3.12.14"
+dependencies = [
+  "Django==5.2.20",
+  "djangorestframework==3.18.3",
+  "drf-spectacular==0.30.0",
+  "psycopg[binary]==3.3.11",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3,<10",
+  "pytest-django>=4.9,<5",
+  "ruff>=0.11,<1",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+testpaths = ["tests", "apps"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+exclude = ["apps/*/migrations"]
