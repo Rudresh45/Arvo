@@ -5,22 +5,26 @@ from uuid import UUID
 from django.contrib.auth import get_user_model, login, logout
 from django.db import connection, transaction
 from django.middleware.csrf import get_token
+from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from rest_framework import permissions, serializers, status
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.access.models import AuditLog, Role, RolePermission, UserRole
+from apps.access.services import record_audit_event
 from apps.identity.models import normalize_identity_email
 from apps.tenancy.models import Membership, MembershipStatus, Organization
 from apps.tenancy.services import normalize_staff_username
-from common.api.errors import PermissionDeniedError, UnauthorizedError
+from common.api.errors import ConflictError, NotFoundError, PermissionDeniedError, UnauthorizedError
 from common.api.tenant_views import (
     TenantContext,
     TenantListCreateView,
     TenantReadOnlyListView,
+    tenant_request_scope,
 )
 from common.db.tenant_context import set_tenant_context
 
@@ -110,6 +114,8 @@ class CsrfTokenView(APIView):
 class LoginView(APIView):
     permission_classes = (permissions.AllowAny,)
     authentication_classes = ()
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = "login"
 
     def post(self, request: Request) -> Response:
         serializer = LoginSerializer(data=request.data)
@@ -179,6 +185,16 @@ class SwitchOrganizationView(APIView):
         if not _has_active_membership(request.user.pk, org_id):
             raise PermissionDeniedError("Active membership required for requested organization.")
         request.session[ACTIVE_ORG_SESSION_KEY] = str(org_id)
+        with transaction.atomic():
+            set_tenant_context(connection, org_id)
+            record_audit_event(
+                organization_id=org_id,
+                actor_user_id=request.user.pk,
+                action="auth.switch_organization",
+                target_type="organizations",
+                target_id=str(org_id),
+                request_id=str(getattr(request, "request_id", "")),
+            )
         return Response({"active_organization_id": str(org_id)}, status=status.HTTP_200_OK)
 
 
@@ -239,3 +255,32 @@ class AuditLogListView(TenantReadOnlyListView):
     model = AuditLog
     serializer_class = AuditLogSerializer
     read_permission = "access.audit.read"
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class RevokeUserRoleView(APIView):
+    permission_classes = (permissions.IsAuthenticated,)
+
+    def post(self, request: Request, pk: UUID) -> Response:
+        with tenant_request_scope(request, permission_code="access.grant.manage") as ctx:
+            grant = (
+                UserRole.objects.select_for_update()
+                .filter(organization_id=ctx.organization_id, pk=pk)
+                .first()
+            )
+            if grant is None:
+                raise NotFoundError()
+            if grant.revoked_at is not None:
+                raise ConflictError("Role grant is already revoked.")
+            grant.revoked_at = timezone.now()
+            grant.save(update_fields=["revoked_at", "updated_at"])
+            record_audit_event(
+                organization_id=ctx.organization_id,
+                actor_user_id=ctx.user_id,
+                actor_membership_id=ctx.membership_id,
+                action="user_roles.revoked",
+                target_type="user_roles",
+                target_id=str(grant.pk),
+                request_id=ctx.request_id,
+            )
+            return Response(UserRoleSerializer(grant).data, status=status.HTTP_200_OK)

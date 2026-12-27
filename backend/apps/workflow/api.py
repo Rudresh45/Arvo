@@ -9,6 +9,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.access.services import record_audit_event
 from apps.workflow.models import ApprovalDecision, ApprovalRequest, WorkflowDefinition
 from common.api.errors import ConflictError, NotFoundError, PermissionDeniedError
 from common.api.tenant_views import TenantContext, TenantListCreateView, tenant_request_scope
@@ -103,4 +104,14 @@ class DecideApprovalRequestView(APIView):
             )
             apreq.state = "APPROVED" if data["action"] == "APPROVE" else "REJECTED"
             apreq.save(update_fields=["state", "updated_at"])
+            record_audit_event(
+                organization_id=ctx.organization_id,
+                actor_user_id=ctx.user_id,
+                actor_membership_id=ctx.membership_id,
+                action=f"approval_requests.{data['action'].lower()}",
+                target_type="approval_requests",
+                target_id=str(apreq.pk),
+                reason=data["reason"],
+                request_id=ctx.request_id,
+            )
             return Response(ApprovalDecisionSerializer(decision).data, status=status.HTTP_201_CREATED)

@@ -12,23 +12,25 @@ jobs:
       postgres:
         image: postgres:18
         env:
-          POSTGRES_DB: arvo_test
+          POSTGRES_DB: arvo_backend_test
           POSTGRES_USER: arvo_migrator
           POSTGRES_PASSWORD: ci-only-not-prod-password
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U arvo_migrator -d arvo_test"
+          --health-cmd "pg_isready -U arvo_migrator -d arvo_backend_test"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
     env:
       DJANGO_SETTINGS_MODULE: config.settings.test
-      DB_NAME: arvo_test
+      DB_NAME: arvo_backend_test
       DB_USER: arvo_migrator
       DB_PASSWORD: ci-only-not-prod-password
       DB_HOST: 127.0.0.1
       DB_PORT: "5432"
+      ARVO_BACKEND_TEST_MIGRATOR_DSN: postgresql://arvo_migrator:ci-only-not-prod-password@127.0.0.1:5432/arvo_backend_test
+      ARVO_BACKEND_TEST_RUNTIME_DSN: postgresql://arvo_runtime:ci-only-not-prod-runtime@127.0.0.1:5432/arvo_backend_test
     defaults:
       run:
         working-directory: backend
@@ -42,6 +44,7 @@ jobs:
       - run: uv run python manage.py check
       - run: uv run python manage.py makemigrations --check --dry-run
       - run: uv run python manage.py migrate --noinput
+      - run: uv run python -c "import os, psycopg; c = psycopg.connect(os.environ['ARVO_BACKEND_TEST_MIGRATOR_DSN'], autocommit=True); c.execute(\"CREATE ROLE arvo_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD 'ci-only-not-prod-runtime'\"); c.execute('GRANT CONNECT ON DATABASE arvo_backend_test TO arvo_runtime'); c.execute('GRANT USAGE ON SCHEMA public TO arvo_runtime'); c.execute('GRANT SELECT, INSERT ON TABLE branches, warehouses TO arvo_runtime'); c.close()"
       - run: uv run pytest -q
 
   spikes:

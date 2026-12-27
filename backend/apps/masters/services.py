@@ -5,16 +5,14 @@ from collections.abc import Iterable
 from decimal import ROUND_HALF_UP, Decimal
 from uuid import UUID
 
+from common.decimal_utils import require_decimal
+
 QTY_QUANT = Decimal("0.000001")
 
 
 def convert_to_base_qty(qty: Decimal, factor: Decimal) -> Decimal:
-    if isinstance(qty, bool) or not isinstance(qty, Decimal):
-        raise TypeError("qty must be a Decimal")
-    if isinstance(factor, bool) or not isinstance(factor, Decimal):
-        raise TypeError("factor must be a Decimal")
-    if not qty.is_finite() or not factor.is_finite():
-        raise ValueError("qty and factor must be finite")
+    qty = require_decimal(qty, "qty")
+    factor = require_decimal(factor, "factor")
     if qty <= 0 or factor <= 0:
         raise ValueError("qty and factor must be positive")
     return (qty * factor).quantize(QTY_QUANT, rounding=ROUND_HALF_UP)

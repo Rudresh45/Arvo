@@ -5,10 +5,13 @@ from rest_framework import serializers
 
 from apps.inventory.models import (
     StockAdjustment,
+    StockAdjustmentItem,
     StockBalance,
     StockCount,
+    StockCountItem,
     StockMovement,
     StockTransfer,
+    StockTransferItem,
 )
 from common.api.tenant_views import (
     TenantContext,
@@ -98,6 +101,7 @@ class StockBalanceListView(TenantReadOnlyListView):
     serializer_class = StockBalanceSerializer
     read_permission = "inventory.stock.read"
     ordering = ("warehouse_id", "variant_id", "id")
+    scope_warehouse_field = "warehouse"
 
 
 class StockMovementListView(TenantReadOnlyListView):
@@ -105,6 +109,7 @@ class StockMovementListView(TenantReadOnlyListView):
     serializer_class = StockMovementSerializer
     read_permission = "inventory.movement.read"
     ordering = ("-posted_at", "id")
+    scope_warehouse_field = "warehouse"
 
 
 class StockCountListCreateView(TenantListCreateView):
@@ -112,6 +117,7 @@ class StockCountListCreateView(TenantListCreateView):
     serializer_class = StockCountSerializer
     read_permission = "inventory.count.read"
     write_permission = "inventory.count.manage"
+    scope_warehouse_field = "warehouse"
 
     def perform_create(self, serializer: serializers.Serializer, ctx: TenantContext) -> Any:
         return serializer.save(organization_id=ctx.organization_id, requested_by_id=ctx.membership_id)
@@ -122,6 +128,7 @@ class StockCountDetailView(TenantDetailView):
     serializer_class = StockCountSerializer
     read_permission = "inventory.count.read"
     write_permission = "inventory.count.manage"
+    scope_warehouse_field = "warehouse"
 
 
 class StockTransferListCreateView(TenantListCreateView):
@@ -146,10 +153,54 @@ class StockAdjustmentListCreateView(TenantListCreateView):
     serializer_class = StockAdjustmentSerializer
     read_permission = "inventory.adjustment.read"
     write_permission = "inventory.adjustment.manage"
+    scope_warehouse_field = "warehouse"
 
 
 class StockAdjustmentDetailView(TenantDetailView):
     model = StockAdjustment
     serializer_class = StockAdjustmentSerializer
+    read_permission = "inventory.adjustment.read"
+    write_permission = "inventory.adjustment.manage"
+    scope_warehouse_field = "warehouse"
+
+
+class StockCountItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = StockCountItem
+        fields = ("id", "count", "variant", "snapshot_qty", "counted_qty", "snapshot_version", "difference_qty", "reason")
+        read_only_fields = ("id", "snapshot_version", "difference_qty")
+
+
+class StockTransferItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = StockTransferItem
+        fields = ("id", "transfer", "variant", "requested_qty", "issued_qty", "received_qty", "unit_cost")
+        read_only_fields = ("id", "issued_qty", "received_qty", "unit_cost")
+
+
+class StockAdjustmentItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = StockAdjustmentItem
+        fields = ("id", "adjustment", "variant", "delta_qty", "approved_unit_cost", "reason")
+        read_only_fields = ("id",)
+
+
+class StockCountItemListCreateView(TenantListCreateView):
+    model = StockCountItem
+    serializer_class = StockCountItemSerializer
+    read_permission = "inventory.count.read"
+    write_permission = "inventory.count.manage"
+
+
+class StockTransferItemListCreateView(TenantListCreateView):
+    model = StockTransferItem
+    serializer_class = StockTransferItemSerializer
+    read_permission = "inventory.transfer.read"
+    write_permission = "inventory.transfer.manage"
+
+
+class StockAdjustmentItemListCreateView(TenantListCreateView):
+    model = StockAdjustmentItem
+    serializer_class = StockAdjustmentItemSerializer
     read_permission = "inventory.adjustment.read"
     write_permission = "inventory.adjustment.manage"

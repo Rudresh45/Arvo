@@ -139,6 +139,9 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "common.api.exception_handler.arvo_exception_handler",
+    "DEFAULT_THROTTLE_RATES": {
+        "login": "20/min",
+    },
 }
 
 SPECTACULAR_SETTINGS = {

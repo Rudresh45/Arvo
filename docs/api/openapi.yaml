@@ -118,6 +118,23 @@ paths:
               schema:
                 $ref: '#/components/schemas/UserRole'
           description: ''
+  /api/v1/access/user-roles/{id}/revoke/:
+    post:
+      operationId: access_user_roles_revoke_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - access
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
   /api/v1/auth/csrf/:
     get:
       operationId: auth_csrf_retrieve
@@ -608,6 +625,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/BillMatch'
           description: ''
+  /api/v1/finance/credit-note-items/:
+    get:
+      operationId: finance_credit_note_items_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditNoteItem'
+          description: ''
+    post:
+      operationId: finance_credit_note_items_create
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditNoteItem'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditNoteItem'
+          description: ''
   /api/v1/finance/credit-notes/:
     get:
       operationId: finance_credit_notes_retrieve
@@ -739,6 +789,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FiscalYear'
+          description: ''
+  /api/v1/finance/invoice-items/:
+    get:
+      operationId: finance_invoice_items_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceItem'
+          description: ''
+    post:
+      operationId: finance_invoice_items_create
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceItem'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceItem'
           description: ''
   /api/v1/finance/invoices/:
     get:
@@ -935,6 +1018,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/Payment'
           description: ''
+  /api/v1/finance/purchase-debit-note-items/:
+    get:
+      operationId: finance_purchase_debit_note_items_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseDebitNoteItem'
+          description: ''
+    post:
+      operationId: finance_purchase_debit_note_items_create
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseDebitNoteItem'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseDebitNoteItem'
+          description: ''
   /api/v1/finance/purchase-debit-notes/:
     get:
       operationId: finance_purchase_debit_notes_retrieve
@@ -967,6 +1083,59 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PurchaseDebitNote'
+          description: ''
+  /api/v1/finance/reports/aging/:
+    get:
+      operationId: finance_reports_aging_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/finance/reports/trial-balance/:
+    get:
+      operationId: finance_reports_trial_balance_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/finance/supplier-bill-items/:
+    get:
+      operationId: finance_supplier_bill_items_retrieve
+      tags:
+      - finance
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierBillItem'
+          description: ''
+    post:
+      operationId: finance_supplier_bill_items_create
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierBillItem'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierBillItem'
           description: ''
   /api/v1/finance/supplier-bills/:
     get:
@@ -1141,6 +1310,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/ImportRow'
           description: ''
+  /api/v1/inventory/adjustment-items/:
+    get:
+      operationId: inventory_adjustment_items_retrieve
+      tags:
+      - inventory
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAdjustmentItem'
+          description: ''
+    post:
+      operationId: inventory_adjustment_items_create
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockAdjustmentItem'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAdjustmentItem'
+          description: ''
   /api/v1/inventory/adjustments/:
     get:
       operationId: inventory_adjustments_retrieve
@@ -1234,6 +1436,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/StockBalance'
           description: ''
+  /api/v1/inventory/count-items/:
+    get:
+      operationId: inventory_count_items_retrieve
+      tags:
+      - inventory
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockCountItem'
+          description: ''
+    post:
+      operationId: inventory_count_items_create
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockCountItem'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockCountItem'
+          description: ''
   /api/v1/inventory/counts/:
     get:
       operationId: inventory_counts_retrieve
@@ -1326,6 +1561,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StockMovement'
+          description: ''
+  /api/v1/inventory/transfer-items/:
+    get:
+      operationId: inventory_transfer_items_retrieve
+      tags:
+      - inventory
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransferItem'
+          description: ''
+    post:
+      operationId: inventory_transfer_items_create
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockTransferItem'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransferItem'
           description: ''
   /api/v1/inventory/transfers/:
     get:
@@ -1438,6 +1706,72 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProductCategory'
+          description: ''
+  /api/v1/masters/customer-addresses/:
+    get:
+      operationId: masters_customer_addresses_retrieve
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerAddress'
+          description: ''
+    post:
+      operationId: masters_customer_addresses_create
+      tags:
+      - masters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerAddress'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerAddress'
+          description: ''
+  /api/v1/masters/customer-contacts/:
+    get:
+      operationId: masters_customer_contacts_retrieve
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerContact'
+          description: ''
+    post:
+      operationId: masters_customer_contacts_create
+      tags:
+      - masters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerContact'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerContact'
           description: ''
   /api/v1/masters/customers/:
     get:
@@ -1686,6 +2020,105 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Product'
+          description: ''
+  /api/v1/masters/supplier-addresses/:
+    get:
+      operationId: masters_supplier_addresses_retrieve
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierAddress'
+          description: ''
+    post:
+      operationId: masters_supplier_addresses_create
+      tags:
+      - masters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierAddress'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierAddress'
+          description: ''
+  /api/v1/masters/supplier-contacts/:
+    get:
+      operationId: masters_supplier_contacts_retrieve
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierContact'
+          description: ''
+    post:
+      operationId: masters_supplier_contacts_create
+      tags:
+      - masters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierContact'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierContact'
+          description: ''
+  /api/v1/masters/supplier-products/:
+    get:
+      operationId: masters_supplier_products_retrieve
+      tags:
+      - masters
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierProduct'
+          description: ''
+    post:
+      operationId: masters_supplier_products_create
+      tags:
+      - masters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierProduct'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierProduct'
           description: ''
   /api/v1/masters/suppliers/:
     get:
@@ -2047,6 +2480,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/PostingSourceLink'
           description: ''
+  /api/v1/procurement/goods-receipt-items/:
+    get:
+      operationId: procurement_goods_receipt_items_retrieve
+      tags:
+      - procurement
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoodsReceiptItem'
+          description: ''
+    post:
+      operationId: procurement_goods_receipt_items_create
+      tags:
+      - procurement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoodsReceiptItem'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoodsReceiptItem'
+          description: ''
   /api/v1/procurement/goods-receipts/:
     get:
       operationId: procurement_goods_receipts_retrieve
@@ -2079,6 +2545,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GoodsReceipt'
+          description: ''
+  /api/v1/procurement/order-items/:
+    get:
+      operationId: procurement_order_items_retrieve
+      tags:
+      - procurement
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrderItem'
+          description: ''
+    post:
+      operationId: procurement_order_items_create
+      tags:
+      - procurement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrderItem'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrderItem'
           description: ''
   /api/v1/procurement/orders/:
     get:
@@ -2159,6 +2658,56 @@ paths:
               schema:
                 $ref: '#/components/schemas/PurchaseOrder'
           description: ''
+  /api/v1/procurement/orders/{id}/approve/:
+    post:
+      operationId: procurement_orders_approve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - procurement
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/procurement/requisition-items/:
+    get:
+      operationId: procurement_requisition_items_retrieve
+      tags:
+      - procurement
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseRequisitionItem'
+          description: ''
+    post:
+      operationId: procurement_requisition_items_create
+      tags:
+      - procurement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseRequisitionItem'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseRequisitionItem'
+          description: ''
   /api/v1/procurement/requisitions/:
     get:
       operationId: procurement_requisitions_retrieve
@@ -2191,6 +2740,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PurchaseRequisition'
+          description: ''
+  /api/v1/procurement/return-items/:
+    get:
+      operationId: procurement_return_items_retrieve
+      tags:
+      - procurement
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseReturnItem'
+          description: ''
+    post:
+      operationId: procurement_return_items_create
+      tags:
+      - procurement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseReturnItem'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseReturnItem'
           description: ''
   /api/v1/procurement/returns/:
     get:
@@ -2278,6 +2860,72 @@ paths:
               schema:
                 $ref: '#/components/schemas/Delivery'
           description: ''
+  /api/v1/sales/delivery-items/:
+    get:
+      operationId: sales_delivery_items_retrieve
+      tags:
+      - sales
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryItem'
+          description: ''
+    post:
+      operationId: sales_delivery_items_create
+      tags:
+      - sales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryItem'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryItem'
+          description: ''
+  /api/v1/sales/order-items/:
+    get:
+      operationId: sales_order_items_retrieve
+      tags:
+      - sales
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesOrderItem'
+          description: ''
+    post:
+      operationId: sales_order_items_create
+      tags:
+      - sales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalesOrderItem'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesOrderItem'
+          description: ''
   /api/v1/sales/orders/:
     get:
       operationId: sales_orders_retrieve
@@ -2357,6 +3005,56 @@ paths:
               schema:
                 $ref: '#/components/schemas/SalesOrder'
           description: ''
+  /api/v1/sales/orders/{id}/confirm/:
+    post:
+      operationId: sales_orders_confirm_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - sales
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/sales/quotation-items/:
+    get:
+      operationId: sales_quotation_items_retrieve
+      tags:
+      - sales
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuotationItem'
+          description: ''
+    post:
+      operationId: sales_quotation_items_create
+      tags:
+      - sales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuotationItem'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuotationItem'
+          description: ''
   /api/v1/sales/quotations/:
     get:
       operationId: sales_quotations_retrieve
@@ -2403,6 +3101,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StockReservation'
+          description: ''
+  /api/v1/sales/return-items/:
+    get:
+      operationId: sales_return_items_retrieve
+      tags:
+      - sales
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesReturnItem'
+          description: ''
+    post:
+      operationId: sales_return_items_create
+      tags:
+      - sales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalesReturnItem'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesReturnItem'
           description: ''
   /api/v1/sales/returns/:
     get:
@@ -2700,6 +3431,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/Branch'
           description: ''
+  /api/v1/tenancy/invitations/:
+    get:
+      operationId: tenancy_invitations_retrieve
+      tags:
+      - tenancy
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+          description: ''
+    post:
+      operationId: tenancy_invitations_create
+      tags:
+      - tenancy
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Invitation'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+          description: ''
   /api/v1/tenancy/memberships/:
     get:
       operationId: tenancy_memberships_retrieve
@@ -2953,6 +3717,14 @@ components:
         * `EQUITY` - Equity
         * `INCOME` - Income
         * `EXPENSE` - Expense
+    AddressTypeEnum:
+      enum:
+      - BILLING
+      - SHIPPING
+      type: string
+      description: |-
+        * `BILLING` - Billing
+        * `SHIPPING` - Shipping
     ApprovalRequest:
       type: object
       properties:
@@ -3256,6 +4028,52 @@ components:
       - reason
       - status
       - version
+    CreditNoteItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        credit_note:
+          type: string
+          format: uuid
+        invoice_item:
+          type: string
+          format: uuid
+        sales_return_item:
+          type: string
+          format: uuid
+          nullable: true
+        line_no:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        base_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          nullable: true
+        net_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        tax_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+      required:
+      - credit_note
+      - gross_amount
+      - id
+      - invoice_item
+      - line_no
+      - net_amount
+      - tax_amount
     CustomFieldDefinition:
       type: object
       properties:
@@ -3348,6 +4166,84 @@ components:
       - id
       - name
       - version
+    CustomerAddress:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        customer:
+          type: string
+          format: uuid
+        address_type:
+          $ref: '#/components/schemas/AddressTypeEnum'
+        line1:
+          type: string
+          maxLength: 240
+        line2:
+          type: string
+          maxLength: 240
+        city:
+          type: string
+          maxLength: 100
+        state_code:
+          type: string
+          maxLength: 10
+        postal_code:
+          type: string
+          maxLength: 20
+        country:
+          type: string
+          maxLength: 2
+        gstin:
+          type: string
+          nullable: true
+          maxLength: 15
+        is_default:
+          type: boolean
+      required:
+      - address_type
+      - city
+      - customer
+      - id
+      - line1
+      - postal_code
+      - state_code
+    CustomerContact:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        customer:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 120
+        designation:
+          type: string
+          maxLength: 80
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 32
+        is_primary:
+          type: boolean
+        is_active:
+          type: boolean
+      required:
+      - customer
+      - id
+      - name
     Delivery:
       type: object
       properties:
@@ -3392,6 +4288,48 @@ components:
       - status
       - version
       - warehouse
+    DeliveryItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        delivery:
+          type: string
+          format: uuid
+        sales_order_item:
+          type: string
+          format: uuid
+        variant:
+          type: string
+          format: uuid
+        line_no:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        base_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        reservation:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - base_qty
+      - delivery
+      - id
+      - line_no
+      - sales_order_item
+      - unit_cost
+      - variant
     Document:
       type: object
       properties:
@@ -4000,6 +4938,46 @@ components:
       - status
       - version
       - warehouse
+    GoodsReceiptItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        goods_receipt:
+          type: string
+          format: uuid
+        purchase_order_item:
+          type: string
+          format: uuid
+        variant:
+          type: string
+          format: uuid
+        line_no:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        accepted_base_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        rejected_base_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        recognized_unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+      required:
+      - accepted_base_qty
+      - goods_receipt
+      - id
+      - line_no
+      - purchase_order_item
+      - recognized_unit_cost
+      - variant
     HealthStatus:
       type: object
       properties:
@@ -4159,6 +5137,64 @@ components:
       - status
       - target_reference
       - validation_errors
+    Invitation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          nullable: true
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        staff_username:
+          type: string
+          nullable: true
+          maxLength: 80
+        invited_by:
+          type: string
+          format: uuid
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+        consumed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/InvitationStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - consumed_at
+      - created_at
+      - expires_at
+      - id
+      - invited_by
+      - status
+    InvitationStatusEnum:
+      enum:
+      - PENDING
+      - ACCEPTED
+      - EXPIRED
+      - REVOKED
+      type: string
+      description: |-
+        * `PENDING` - Pending
+        * `ACCEPTED` - Accepted
+        * `EXPIRED` - Expired
+        * `REVOKED` - Revoked
     Invoice:
       type: object
       properties:
@@ -4263,6 +5299,78 @@ components:
       - tax_total
       - taxable_total
       - version
+    InvoiceItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        invoice:
+          type: string
+          format: uuid
+        delivery_item:
+          type: string
+          format: uuid
+          nullable: true
+        sales_order_item:
+          type: string
+          format: uuid
+          nullable: true
+        line_no:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        variant:
+          type: string
+          format: uuid
+        description:
+          type: string
+          maxLength: 240
+        uom:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        uom_factor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        base_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        taxable_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        tax_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        line_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+      required:
+      - base_qty
+      - id
+      - invoice
+      - line_no
+      - quantity
+      - unit_price
+      - uom
+      - variant
     ItemKindEnum:
       enum:
       - STOCK
@@ -5885,6 +6993,52 @@ components:
       - supplier
       - supplier_bill
       - version
+    PurchaseDebitNoteItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        debit_note:
+          type: string
+          format: uuid
+        supplier_bill_item:
+          type: string
+          format: uuid
+        purchase_return_item:
+          type: string
+          format: uuid
+          nullable: true
+        line_no:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        base_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          nullable: true
+        net_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        tax_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+      required:
+      - debit_note
+      - gross_amount
+      - id
+      - line_no
+      - net_amount
+      - supplier_bill_item
+      - tax_amount
     PurchaseOrder:
       type: object
       properties:
@@ -5933,6 +7087,84 @@ components:
       - status
       - supplier
       - version
+    PurchaseOrderItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        purchase_order:
+          type: string
+          format: uuid
+        requisition_item:
+          type: string
+          format: uuid
+          nullable: true
+        destination_warehouse:
+          type: string
+          format: uuid
+        line_no:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        variant:
+          type: string
+          format: uuid
+        description:
+          type: string
+          maxLength: 240
+        uom:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        uom_factor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        base_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        taxable_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        tax_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        line_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        cancelled_base_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          readOnly: true
+      required:
+      - base_qty
+      - cancelled_base_qty
+      - destination_warehouse
+      - id
+      - line_no
+      - purchase_order
+      - quantity
+      - unit_price
+      - uom
+      - variant
     PurchaseRequisition:
       type: object
       properties:
@@ -5977,6 +7209,53 @@ components:
       - status
       - version
       - warehouse
+    PurchaseRequisitionItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        requisition:
+          type: string
+          format: uuid
+        line_no:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        variant:
+          type: string
+          format: uuid
+        uom:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        base_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        uom_factor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        approved_base_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          readOnly: true
+          nullable: true
+      required:
+      - approved_base_qty
+      - base_qty
+      - id
+      - line_no
+      - quantity
+      - requisition
+      - uom
+      - variant
     PurchaseReturn:
       type: object
       properties:
@@ -6028,6 +7307,44 @@ components:
       - supplier
       - version
       - warehouse
+    PurchaseReturnItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        purchase_return:
+          type: string
+          format: uuid
+        goods_receipt_item:
+          type: string
+          format: uuid
+        variant:
+          type: string
+          format: uuid
+        line_no:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        base_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+      required:
+      - base_qty
+      - goods_receipt_item
+      - id
+      - line_no
+      - purchase_return
+      - unit_cost
+      - variant
     Quotation:
       type: object
       properties:
@@ -6084,6 +7401,70 @@ components:
       - id
       - status
       - version
+    QuotationItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        quotation:
+          type: string
+          format: uuid
+        line_no:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        variant:
+          type: string
+          format: uuid
+        description:
+          type: string
+          maxLength: 240
+        uom:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        uom_factor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        base_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        taxable_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        tax_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        line_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+      required:
+      - base_qty
+      - id
+      - line_no
+      - quantity
+      - quotation
+      - unit_price
+      - uom
+      - variant
     ReconciliationRun:
       type: object
       properties:
@@ -6218,6 +7599,84 @@ components:
       - id
       - status
       - version
+    SalesOrderItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        sales_order:
+          type: string
+          format: uuid
+        quotation_item:
+          type: string
+          format: uuid
+          nullable: true
+        fulfillment_warehouse:
+          type: string
+          format: uuid
+        line_no:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        variant:
+          type: string
+          format: uuid
+        description:
+          type: string
+          maxLength: 240
+        uom:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        uom_factor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        base_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        taxable_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        tax_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        line_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        cancelled_base_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          readOnly: true
+      required:
+      - base_qty
+      - cancelled_base_qty
+      - fulfillment_warehouse
+      - id
+      - line_no
+      - quantity
+      - sales_order
+      - unit_price
+      - uom
+      - variant
     SalesReturn:
       type: object
       properties:
@@ -6269,6 +7728,47 @@ components:
       - status
       - version
       - warehouse
+    SalesReturnItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        sales_return:
+          type: string
+          format: uuid
+        delivery_item:
+          type: string
+          format: uuid
+        variant:
+          type: string
+          format: uuid
+        line_no:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        base_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        disposition:
+          type: string
+          maxLength: 32
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+      required:
+      - base_qty
+      - delivery_item
+      - id
+      - line_no
+      - sales_return
+      - unit_cost
+      - variant
     ScopeTypeEnum:
       enum:
       - ORG
@@ -6375,6 +7875,36 @@ components:
       - status
       - version
       - warehouse
+    StockAdjustmentItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        adjustment:
+          type: string
+          format: uuid
+        variant:
+          type: string
+          format: uuid
+        delta_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        approved_unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          nullable: true
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - adjustment
+      - delta_qty
+      - id
+      - variant
     StockAdjustmentStatusEnum:
       enum:
       - DRAFT
@@ -6480,6 +8010,47 @@ components:
       - status
       - version
       - warehouse
+    StockCountItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        count:
+          type: string
+          format: uuid
+        variant:
+          type: string
+          format: uuid
+        snapshot_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        counted_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          nullable: true
+        snapshot_version:
+          type: integer
+          readOnly: true
+        difference_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          readOnly: true
+          nullable: true
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - count
+      - difference_qty
+      - id
+      - snapshot_qty
+      - snapshot_version
+      - variant
     StockCountStatusEnum:
       enum:
       - DRAFT
@@ -6641,6 +8212,47 @@ components:
       - to_warehouse
       - transfer_date
       - version
+    StockTransferItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        transfer:
+          type: string
+          format: uuid
+        variant:
+          type: string
+          format: uuid
+        requested_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        issued_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          readOnly: true
+        received_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          readOnly: true
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+      required:
+      - id
+      - issued_qty
+      - received_qty
+      - requested_qty
+      - transfer
+      - unit_cost
+      - variant
     StockTransferStatusEnum:
       enum:
       - DRAFT
@@ -6703,6 +8315,50 @@ components:
       - id
       - name
       - version
+    SupplierAddress:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        supplier:
+          type: string
+          format: uuid
+        address_type:
+          $ref: '#/components/schemas/AddressTypeEnum'
+        line1:
+          type: string
+          maxLength: 240
+        line2:
+          type: string
+          maxLength: 240
+        city:
+          type: string
+          maxLength: 100
+        state_code:
+          type: string
+          maxLength: 10
+        postal_code:
+          type: string
+          maxLength: 20
+        country:
+          type: string
+          maxLength: 2
+        gstin:
+          type: string
+          nullable: true
+          maxLength: 15
+        is_default:
+          type: boolean
+      required:
+      - address_type
+      - city
+      - id
+      - line1
+      - postal_code
+      - state_code
+      - supplier
     SupplierBill:
       type: object
       properties:
@@ -6812,6 +8468,148 @@ components:
       - tax_total
       - taxable_total
       - version
+    SupplierBillItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        supplier_bill:
+          type: string
+          format: uuid
+        purchase_order_item:
+          type: string
+          format: uuid
+          nullable: true
+        account:
+          type: string
+          format: uuid
+          nullable: true
+        line_no:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        variant:
+          type: string
+          format: uuid
+        description:
+          type: string
+          maxLength: 240
+        uom:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        uom_factor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        base_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        taxable_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        tax_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        line_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+      required:
+      - base_qty
+      - id
+      - line_no
+      - quantity
+      - supplier_bill
+      - unit_price
+      - uom
+      - variant
+    SupplierContact:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        supplier:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 120
+        designation:
+          type: string
+          maxLength: 80
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 32
+        is_primary:
+          type: boolean
+        is_active:
+          type: boolean
+      required:
+      - id
+      - name
+      - supplier
+    SupplierProduct:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        supplier:
+          type: string
+          format: uuid
+        variant:
+          type: string
+          format: uuid
+        supplier_sku:
+          type: string
+          maxLength: 80
+        purchase_uom:
+          type: string
+          format: uuid
+        min_order_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          nullable: true
+        lead_days:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        is_active:
+          type: boolean
+      required:
+      - id
+      - purchase_uom
+      - supplier
+      - variant
     TaxCode:
       type: object
       properties:

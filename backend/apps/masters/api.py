@@ -8,8 +8,12 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.access.services import record_audit_event
+from apps.integrations.models import ImportRow
 from apps.masters.models import (
     Customer,
+    CustomerAddress,
+    CustomerContact,
     ImportBatch,
     PriceList,
     PriceListItem,
@@ -17,6 +21,9 @@ from apps.masters.models import (
     ProductCategory,
     ProductVariant,
     Supplier,
+    SupplierAddress,
+    SupplierContact,
+    SupplierProduct,
     UnitOfMeasure,
     UomConversion,
 )
@@ -138,11 +145,15 @@ class ImportBatchSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+MAX_CSV_BYTES = 2 * 1024 * 1024
+MAX_CSV_ROWS = 5000
+
+
 class CsvPreviewSerializer(serializers.Serializer):
     entity_kind = serializers.CharField(max_length=24)
     file_name = serializers.CharField(max_length=200)
     required_columns = serializers.ListField(child=serializers.CharField(max_length=60), allow_empty=False)
-    csv_content = serializers.CharField()
+    csv_content = serializers.CharField(max_length=MAX_CSV_BYTES)
 
 
 class UomListCreateView(TenantListCreateView):
@@ -258,6 +269,8 @@ class ImportCsvPreviewView(APIView):
                 )
             except ValueError as exc:
                 raise ValidationAppError(str(exc)) from exc
+            if len(valid_rows) + len(errors) > MAX_CSV_ROWS:
+                raise ValidationAppError(f"CSV exceeds maximum allowed row count ({MAX_CSV_ROWS}).")
             batch = ImportBatch.objects.create(
                 organization_id=ctx.organization_id,
                 entity_kind=data["entity_kind"],
@@ -267,6 +280,29 @@ class ImportCsvPreviewView(APIView):
                 preview_errors=errors,
                 created_by_id=ctx.membership_id,
             )
+            staged_rows = [
+                ImportRow(
+                    organization_id=ctx.organization_id,
+                    batch_id=batch.id,
+                    row_no=idx,
+                    normalized_data=row,
+                    validation_errors=[],
+                    status="VALID",
+                )
+                for idx, row in enumerate(valid_rows, start=1)
+            ]
+            if staged_rows:
+                ImportRow.objects.bulk_create(staged_rows, batch_size=500)
+            record_audit_event(
+                organization_id=ctx.organization_id,
+                actor_user_id=ctx.user_id,
+                actor_membership_id=ctx.membership_id,
+                action="import_batches.previewed",
+                target_type="import_batches",
+                target_id=str(batch.pk),
+                metadata={"row_count": batch.row_count, "error_count": batch.error_count},
+                request_id=ctx.request_id,
+            )
             return Response(
                 {
                     "batch": ImportBatchSerializer(batch).data,
@@ -275,3 +311,73 @@ class ImportCsvPreviewView(APIView):
                 },
                 status=status.HTTP_201_CREATED,
             )
+
+
+class CustomerContactSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CustomerContact
+        fields = ("id", "customer", "name", "designation", "email", "phone", "is_primary", "is_active")
+        read_only_fields = ("id",)
+
+
+class CustomerAddressSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CustomerAddress
+        fields = ("id", "customer", "address_type", "line1", "line2", "city", "state_code", "postal_code", "country", "gstin", "is_default")
+        read_only_fields = ("id",)
+
+
+class SupplierContactSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SupplierContact
+        fields = ("id", "supplier", "name", "designation", "email", "phone", "is_primary", "is_active")
+        read_only_fields = ("id",)
+
+
+class SupplierAddressSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SupplierAddress
+        fields = ("id", "supplier", "address_type", "line1", "line2", "city", "state_code", "postal_code", "country", "gstin", "is_default")
+        read_only_fields = ("id",)
+
+
+class SupplierProductSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SupplierProduct
+        fields = ("id", "supplier", "variant", "supplier_sku", "purchase_uom", "min_order_qty", "lead_days", "is_active")
+        read_only_fields = ("id",)
+
+
+class CustomerContactListCreateView(TenantListCreateView):
+    model = CustomerContact
+    serializer_class = CustomerContactSerializer
+    read_permission = "masters.read"
+    write_permission = "masters.manage"
+
+
+class CustomerAddressListCreateView(TenantListCreateView):
+    model = CustomerAddress
+    serializer_class = CustomerAddressSerializer
+    read_permission = "masters.read"
+    write_permission = "masters.manage"
+
+
+class SupplierContactListCreateView(TenantListCreateView):
+    model = SupplierContact
+    serializer_class = SupplierContactSerializer
+    read_permission = "masters.read"
+    write_permission = "masters.manage"
+
+
+class SupplierAddressListCreateView(TenantListCreateView):
+    model = SupplierAddress
+    serializer_class = SupplierAddressSerializer
+    read_permission = "masters.read"
+    write_permission = "masters.manage"
+
+
+class SupplierProductListCreateView(TenantListCreateView):
+    model = SupplierProduct
+    serializer_class = SupplierProductSerializer
+    read_permission = "masters.read"
+    write_permission = "masters.manage"

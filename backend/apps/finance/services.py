@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from apps.finance.models import FiscalPeriodStatus
+from common.decimal_utils import require_decimal
 
 
 @dataclass(frozen=True)
@@ -13,22 +14,14 @@ class JournalLineSpec:
     credit: Decimal = Decimal("0.00")
 
 
-def _require_decimal(value: Decimal, field: str) -> Decimal:
-    if isinstance(value, bool) or not isinstance(value, Decimal):
-        raise TypeError(f"{field} must be Decimal")
-    if not value.is_finite():
-        raise ValueError(f"{field} must be finite")
-    return value
-
-
 def validate_balanced_lines(lines: Sequence[JournalLineSpec]) -> tuple[Decimal, Decimal]:
     if len(lines) < 2:
         raise ValueError("journal requires at least two lines")
     total_dr = Decimal("0.00")
     total_cr = Decimal("0.00")
     for line in lines:
-        debit = _require_decimal(line.debit, "debit")
-        credit = _require_decimal(line.credit, "credit")
+        debit = require_decimal(line.debit, "debit")
+        credit = require_decimal(line.credit, "credit")
         if debit < 0 or credit < 0:
             raise ValueError("journal amounts must be non-negative")
         if (debit > 0 and credit > 0) or (debit == 0 and credit == 0):
@@ -51,9 +44,9 @@ def validate_allocation_amount(
     unapplied_payment: Decimal,
     outstanding_item: Decimal,
 ) -> Decimal:
-    amt = _require_decimal(amount, "amount")
-    unapplied = _require_decimal(unapplied_payment, "unapplied_payment")
-    outstanding = _require_decimal(outstanding_item, "outstanding_item")
+    amt = require_decimal(amount, "amount")
+    unapplied = require_decimal(unapplied_payment, "unapplied_payment")
+    outstanding = require_decimal(outstanding_item, "outstanding_item")
     if amt <= 0:
         raise ValueError("allocation amount must be positive")
     if amt > unapplied:
@@ -68,6 +61,6 @@ def compute_bill_match_variance(
     recognized_receipt_value: Decimal,
     billed_net_value: Decimal,
 ) -> Decimal:
-    receipt_val = _require_decimal(recognized_receipt_value, "recognized_receipt_value")
-    billed_val = _require_decimal(billed_net_value, "billed_net_value")
+    receipt_val = require_decimal(recognized_receipt_value, "recognized_receipt_value")
+    billed_val = require_decimal(billed_net_value, "billed_net_value")
     return billed_val - receipt_val

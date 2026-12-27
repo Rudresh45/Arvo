@@ -10,6 +10,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.access.services import record_audit_event
 from apps.configuration.models import (
     BusinessTemplate,
     ConfigurationVersion,
@@ -19,6 +20,7 @@ from apps.configuration.models import (
     OrganizationModule,
     OrganizationSettings,
 )
+from apps.tenancy.models import Organization
 from common.api.errors import ConflictError, NotFoundError
 from common.api.tenant_views import (
     TenantContext,
@@ -143,6 +145,7 @@ class ActivateConfigurationVersionView(APIView):
 
     def post(self, request: Request, pk: UUID) -> Response:
         with tenant_request_scope(request, permission_code="configuration.activate") as ctx:
+            Organization.objects.select_for_update().get(pk=ctx.organization_id)
             cfg = (
                 ConfigurationVersion.objects.select_for_update()
                 .filter(organization_id=ctx.organization_id, pk=pk)
@@ -162,6 +165,15 @@ class ActivateConfigurationVersionView(APIView):
             cfg.save(update_fields=["status", "activated_at", "activated_by_id", "updated_at"])
             OrganizationSettings.objects.filter(organization_id=ctx.organization_id).update(
                 active_config_id=cfg.id
+            )
+            record_audit_event(
+                organization_id=ctx.organization_id,
+                actor_user_id=ctx.user_id,
+                actor_membership_id=ctx.membership_id,
+                action="configuration_versions.activated",
+                target_type="configuration_versions",
+                target_id=str(cfg.pk),
+                request_id=ctx.request_id,
             )
             return Response(ConfigurationVersionSerializer(cfg).data, status=status.HTTP_200_OK)
 

@@ -1,16 +1,10 @@
 # services.py - Provides Decimal moving-average costing and stock availability checks.
 from decimal import ROUND_HALF_UP, Decimal
 
+from common.decimal_utils import require_decimal
+
 MONEY_QUANT = Decimal("0.01")
 QTY_QUANT = Decimal("0.000001")
-
-
-def _require_decimal(value: object, name: str) -> Decimal:
-    if isinstance(value, bool) or not isinstance(value, Decimal):
-        raise TypeError(f"{name} must be Decimal")
-    if not value.is_finite():
-        raise ValueError(f"{name} must be finite")
-    return value
 
 
 def compute_moving_average(
@@ -20,11 +14,11 @@ def compute_moving_average(
     qty_delta: Decimal,
     value_delta: Decimal,
 ) -> tuple[Decimal, Decimal, Decimal]:
-    new_qty = (_require_decimal(on_hand, "on_hand") + _require_decimal(qty_delta, "qty_delta")).quantize(
+    new_qty = (require_decimal(on_hand, "on_hand") + require_decimal(qty_delta, "qty_delta")).quantize(
         QTY_QUANT, rounding=ROUND_HALF_UP
     )
     new_val = (
-        _require_decimal(inventory_value, "inventory_value") + _require_decimal(value_delta, "value_delta")
+        require_decimal(inventory_value, "inventory_value") + require_decimal(value_delta, "value_delta")
     ).quantize(MONEY_QUANT, rounding=ROUND_HALF_UP)
     if new_qty < 0:
         raise ValueError("negative stock is forbidden in V1")
@@ -37,9 +31,9 @@ def compute_moving_average(
 
 
 def ensure_available_stock(*, on_hand: Decimal, reserved: Decimal, requested: Decimal) -> None:
-    oh = _require_decimal(on_hand, "on_hand")
-    res = _require_decimal(reserved, "reserved")
-    req = _require_decimal(requested, "requested")
+    oh = require_decimal(on_hand, "on_hand")
+    res = require_decimal(reserved, "reserved")
+    req = require_decimal(requested, "requested")
     if req <= 0:
         raise ValueError("requested qty must be positive")
     if oh - res < req:
