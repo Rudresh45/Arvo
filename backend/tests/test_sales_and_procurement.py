@@ -1,6 +1,17 @@
 # test_sales_and_procurement.py - Verifies sales and procurement document constraints and composite keys.
-from apps.procurement.models import GoodsReceiptItem, PurchaseOrder, PurchaseOrderItem, PurchaseReturnItem
-from apps.sales.models import DeliveryItem, QuotationItem, SalesOrder, SalesOrderItem, StockReservation
+from apps.procurement.models import (
+    GoodsReceiptItem,
+    PurchaseOrder,
+    PurchaseOrderItem,
+    PurchaseReturnItem,
+)
+from apps.sales.models import (
+    DeliveryItem,
+    QuotationItem,
+    SalesOrder,
+    SalesOrderItem,
+    StockReservation,
+)
 
 
 def test_sales_and_procurement_document_constraints() -> None:
