@@ -42,7 +42,7 @@ class UserManager(BaseUserManager["User"]):
         ):
             raise ValueError("Conflicting email and email_normalized values.")
         normalized = norm_from_primary if norm_from_primary is not None else norm_from_email
-        display_source = raw_email if raw_email is not None else email_normalized
+        display_source = raw_email if norm_from_email is not None else email_normalized
         display_email = (
             display_source.strip()
             if isinstance(display_source, str) and display_source.strip()

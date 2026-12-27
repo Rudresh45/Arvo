@@ -53,14 +53,28 @@ def test_create_user_accepts_canonical_and_rejects_conflict() -> None:
         assert u3.email is None
         assert u3.email_normalized is None
 
+        u4 = User.objects.create_user(email_normalized="a@example.com", email="   ", password=None)
+        assert u4.email == "a@example.com"
+        assert u4.email_normalized == "a@example.com"
+
+        u5 = User.objects.create_user(
+            email_normalized="owner@example.com",
+            email="Owner@Example.com",
+            password=None,
+        )
+        assert u5.email == "Owner@Example.com"
+        assert u5.email_normalized == "owner@example.com"
+
     with pytest.raises(ValueError, match="Conflicting email"):
         User.objects.create_user(email_normalized="a@example.com", email="b@example.com")
 
 
 def test_get_by_natural_key_rejects_none_and_blank() -> None:
-    for value in (None, "", "   "):
-        with pytest.raises(User.DoesNotExist):
-            User.objects.get_by_natural_key(value)
+    with patch.object(User.objects, "get") as mock_get:
+        for value in (None, "", "   ", "\t\n"):
+            with pytest.raises(User.DoesNotExist):
+                User.objects.get_by_natural_key(value)
+        mock_get.assert_not_called()
 
     sentinel = User(email_normalized="owner@example.com")
     with patch.object(User.objects, "get", return_value=sentinel) as mock_get:
@@ -68,6 +82,24 @@ def test_get_by_natural_key_rejects_none_and_blank() -> None:
         mock_get.assert_called_once_with(email_normalized="owner@example.com")
 
 
-def test_superuser_requires_email() -> None:
+def test_superuser_happy_path_and_requires_email() -> None:
     with pytest.raises(ValueError):
         User.objects.create_superuser(email_normalized="  ", password="StrongPassword123!")
+
+    with patch.object(User, "save"):
+        admin = User.objects.create_superuser(
+            email_normalized="  Admin@Example.COM ",
+            password="StrongPassword123!",
+        )
+        assert admin.email_normalized == "admin@example.com"
+        assert admin.is_staff is True
+        assert admin.is_superuser is True
+        assert admin.is_active is True
+        assert admin.is_email_verified is True
+
+    with pytest.raises(ValueError, match="Conflicting email"):
+        User.objects.create_superuser(
+            email_normalized="admin@example.com",
+            email="other@example.com",
+            password="StrongPassword123!",
+        )
