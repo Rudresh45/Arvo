@@ -48,7 +48,10 @@ CREATE TABLE spike_post.stock_movements (
     qty_delta numeric(20, 6) NOT NULL CHECK (qty_delta <> 0),
     value_delta numeric(20, 2) NOT NULL,
     reversal_of_id uuid,
-    UNIQUE (organization_id, id)
+    UNIQUE (organization_id, id),
+    UNIQUE (organization_id, reversal_of_id),
+    FOREIGN KEY (organization_id, reversal_of_id)
+        REFERENCES spike_post.stock_movements (organization_id, id)
 );
 
 CREATE TABLE spike_post.journal_entries (
@@ -57,10 +60,14 @@ CREATE TABLE spike_post.journal_entries (
     fiscal_period_id uuid NOT NULL,
     posting_id uuid NOT NULL,
     description varchar(200) NOT NULL,
+    status varchar(16) NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT', 'POSTED')),
     reversal_of_id uuid,
     UNIQUE (organization_id, id),
+    UNIQUE (organization_id, reversal_of_id),
     FOREIGN KEY (organization_id, fiscal_period_id)
-        REFERENCES spike_post.fiscal_periods (organization_id, id)
+        REFERENCES spike_post.fiscal_periods (organization_id, id),
+    FOREIGN KEY (organization_id, reversal_of_id)
+        REFERENCES spike_post.journal_entries (organization_id, id)
 );
 
 CREATE TABLE spike_post.journal_entry_lines (
@@ -94,9 +101,52 @@ CREATE TABLE spike_post.outbox_events (
 CREATE OR REPLACE FUNCTION spike_post.reject_mutation()
 RETURNS trigger
 LANGUAGE plpgsql
+SET search_path = pg_catalog, spike_post
 AS $$
 BEGIN
     RAISE EXCEPTION 'immutable_ledger_row';
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION spike_post.guard_journal_entry_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, spike_post
+AS $$
+BEGIN
+    IF TG_OP = 'UPDATE'
+       AND OLD.status = 'DRAFT'
+       AND NEW.status = 'POSTED'
+       AND NEW.id IS NOT DISTINCT FROM OLD.id
+       AND NEW.organization_id IS NOT DISTINCT FROM OLD.organization_id
+       AND NEW.fiscal_period_id IS NOT DISTINCT FROM OLD.fiscal_period_id
+       AND NEW.posting_id IS NOT DISTINCT FROM OLD.posting_id
+       AND NEW.description IS NOT DISTINCT FROM OLD.description
+       AND NEW.reversal_of_id IS NOT DISTINCT FROM OLD.reversal_of_id
+    THEN
+        RETURN NEW;
+    END IF;
+    RAISE EXCEPTION 'immutable_ledger_row';
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION spike_post.require_draft_journal_for_line()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, spike_post
+AS $$
+DECLARE
+    v_status varchar(16);
+BEGIN
+    SELECT status INTO v_status
+    FROM spike_post.journal_entries
+    WHERE organization_id = NEW.organization_id AND id = NEW.journal_entry_id
+    FOR SHARE;
+
+    IF v_status IS DISTINCT FROM 'DRAFT' THEN
+        RAISE EXCEPTION 'journal_entry_not_draft';
+    END IF;
+    RETURN NEW;
 END;
 $$;
 
@@ -106,19 +156,25 @@ CREATE TRIGGER stock_movements_immutable
 
 CREATE TRIGGER journal_entries_immutable
     BEFORE UPDATE OR DELETE ON spike_post.journal_entries
-    FOR EACH ROW EXECUTE FUNCTION spike_post.reject_mutation();
+    FOR EACH ROW EXECUTE FUNCTION spike_post.guard_journal_entry_mutation();
 
 CREATE TRIGGER journal_entry_lines_immutable
     BEFORE UPDATE OR DELETE ON spike_post.journal_entry_lines
     FOR EACH ROW EXECUTE FUNCTION spike_post.reject_mutation();
 
+CREATE TRIGGER journal_entry_lines_require_draft
+    BEFORE INSERT ON spike_post.journal_entry_lines
+    FOR EACH ROW EXECUTE FUNCTION spike_post.require_draft_journal_for_line();
+
 CREATE OR REPLACE FUNCTION spike_post.check_journal_balanced()
 RETURNS trigger
 LANGUAGE plpgsql
+SET search_path = pg_catalog, spike_post
 AS $$
 DECLARE
     v_entry_id uuid;
     v_org_id uuid;
+    v_status varchar(16);
     v_lines integer;
     v_dr numeric(20, 2);
     v_cr numeric(20, 2);
@@ -129,6 +185,14 @@ BEGIN
     ELSE
         v_entry_id := NEW.journal_entry_id;
         v_org_id := NEW.organization_id;
+    END IF;
+
+    SELECT status INTO v_status
+    FROM spike_post.journal_entries
+    WHERE organization_id = v_org_id AND id = v_entry_id;
+
+    IF v_status IS DISTINCT FROM 'POSTED' THEN
+        RAISE EXCEPTION 'journal_entry_not_posted';
     END IF;
 
     SELECT COUNT(*), COALESCE(SUM(debit), 0), COALESCE(SUM(credit), 0)
@@ -147,7 +211,7 @@ END;
 $$;
 
 CREATE CONSTRAINT TRIGGER journal_entry_header_balanced
-    AFTER INSERT ON spike_post.journal_entries
+    AFTER INSERT OR UPDATE ON spike_post.journal_entries
     DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION spike_post.check_journal_balanced();
 
@@ -210,3 +274,4 @@ GRANT SELECT, INSERT, UPDATE ON spike_post.fiscal_periods, spike_post.stock_bala
     TO arvo_spike_runtime;
 GRANT SELECT, INSERT ON spike_post.stock_movements, spike_post.journal_entries, spike_post.journal_entry_lines
     TO arvo_spike_runtime;
+GRANT UPDATE (status) ON spike_post.journal_entries TO arvo_spike_runtime;

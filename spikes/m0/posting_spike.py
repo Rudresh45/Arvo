@@ -8,6 +8,8 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 from uuid import UUID, uuid4
 
+from psycopg import errors
+
 MONEY_QUANT = Decimal("0.01")
 QTY_QUANT = Decimal("0.000001")
 
@@ -29,6 +31,14 @@ class ClosedPeriodError(SpikeError):
 
 
 class UnbalancedJournalError(SpikeError):
+    pass
+
+
+class NotFoundError(SpikeError):
+    pass
+
+
+class AlreadyReversedError(SpikeError):
     pass
 
 
@@ -80,15 +90,30 @@ def round_qty(value: Decimal) -> Decimal:
     return require_decimal(value, "qty").quantize(QTY_QUANT, rounding=ROUND_HALF_UP)
 
 
+def _format_canonical_decimal(value: Decimal) -> str:
+    checked = require_decimal(value, "decimal")
+    if checked == 0:
+        return "0"
+    formatted = format(checked, "f")
+    if "." in formatted:
+        formatted = formatted.rstrip("0").rstrip(".")
+    return formatted
+
+
 def _normalize_for_hash(value: Any) -> Any:
     if isinstance(value, float):
         raise TypeError("float is forbidden in financial command payloads")
     if isinstance(value, Decimal):
-        return format(value.normalize(), "f")
+        return _format_canonical_decimal(value)
     if isinstance(value, UUID):
         return str(value)
     if isinstance(value, dict):
-        return {str(k): _normalize_for_hash(v) for k, v in sorted(value.items())}
+        normalized: dict[str, Any] = {}
+        for k in sorted(value.keys()):
+            if not isinstance(k, str):
+                raise TypeError(f"hash payload dict keys must be str, got {type(k).__name__}")
+            normalized[k] = _normalize_for_hash(value[k])
+        return normalized
     if isinstance(value, (list, tuple)):
         return [_normalize_for_hash(item) for item in value]
     return value
@@ -119,6 +144,8 @@ def validate_journal_lines(lines: tuple[JournalLineDraft, ...]) -> tuple[Decimal
 
 
 def set_tenant_context(cur: Any, organization_id: UUID) -> None:
+    if not isinstance(organization_id, UUID):
+        raise TypeError("organization_id must be a UUID instance")
     cur.execute("SELECT set_config('app.organization_id', %s, true)", (str(organization_id),))
 
 
@@ -214,13 +241,25 @@ def reserve_stock(
         new_reserved = reserved + requested
         cur.execute(
             """
-                UPDATE spike_post.stock_balances
-                SET reserved = %s
-                WHERE organization_id = %s AND warehouse_id = %s AND variant_id = %s
-                """,
+            UPDATE spike_post.stock_balances
+            SET reserved = %s
+            WHERE organization_id = %s AND warehouse_id = %s AND variant_id = %s
+            """,
             (new_reserved, organization_id, warehouse_id, variant_id),
         )
         return new_reserved
+
+
+def compute_receipt_value(qty: Decimal, unit_cost: Decimal) -> tuple[Decimal, Decimal]:
+    raw_qty = require_decimal(qty, "qty")
+    raw_cost = require_decimal(unit_cost, "unit_cost")
+    rounded_qty = round_qty(raw_qty)
+    if rounded_qty <= 0 or raw_cost < 0:
+        raise ValueError("invalid receipt quantity or unit cost")
+    value = round_money(rounded_qty * raw_cost)
+    if value <= 0:
+        raise ValueError("receipt value must be positive")
+    return rounded_qty, value
 
 
 def post_receipt(
@@ -228,11 +267,9 @@ def post_receipt(
     cmd: ReceiptCommand,
     fail_before_outbox: bool = False,
 ) -> PostingOutcome:
-    qty = round_qty(cmd.qty)
-    unit_cost = require_decimal(cmd.unit_cost, "unit_cost")
-    if qty <= 0 or unit_cost < 0:
-        raise ValueError("invalid receipt quantity or unit cost")
-    value = round_money(qty * unit_cost)
+    raw_qty = require_decimal(cmd.qty, "qty")
+    raw_cost = require_decimal(cmd.unit_cost, "unit_cost")
+    qty, value = compute_receipt_value(raw_qty, raw_cost)
     lines = (
         JournalLineDraft(account_code="INVENTORY_SYNTH", debit=value),
         JournalLineDraft(account_code="GRNI_SYNTH", credit=value),
@@ -244,8 +281,8 @@ def post_receipt(
             "fiscal_period_id": cmd.fiscal_period_id,
             "warehouse_id": cmd.warehouse_id,
             "variant_id": cmd.variant_id,
-            "qty": qty,
-            "unit_cost": unit_cost,
+            "qty": raw_qty,
+            "unit_cost": raw_cost,
         }
     )
     with conn.transaction(), conn.cursor() as cur:
@@ -270,37 +307,45 @@ def post_receipt(
         entry_id = uuid4()
         cur.execute(
             """
-                INSERT INTO spike_post.stock_movements
-                    (id, organization_id, posting_id, warehouse_id, variant_id, qty_delta, value_delta)
-                VALUES (%s, %s, %s, %s, %s, %s, %s)
-                """,
+            INSERT INTO spike_post.stock_movements
+                (id, organization_id, posting_id, warehouse_id, variant_id, qty_delta, value_delta)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            """,
             (movement_id, cmd.organization_id, posting_id, cmd.warehouse_id, cmd.variant_id, qty, value),
         )
         cur.execute(
             """
-                UPDATE spike_post.stock_balances
-                SET on_hand = %s, inventory_value = %s
-                WHERE organization_id = %s AND warehouse_id = %s AND variant_id = %s
-                """,
+            UPDATE spike_post.stock_balances
+            SET on_hand = %s, inventory_value = %s
+            WHERE organization_id = %s AND warehouse_id = %s AND variant_id = %s
+            """,
             (on_hand + qty, inv_value + value, cmd.organization_id, cmd.warehouse_id, cmd.variant_id),
         )
         cur.execute(
             """
-                INSERT INTO spike_post.journal_entries
-                    (id, organization_id, fiscal_period_id, posting_id, description)
-                VALUES (%s, %s, %s, %s, %s)
-                """,
+            INSERT INTO spike_post.journal_entries
+                (id, organization_id, fiscal_period_id, posting_id, description, status)
+            VALUES (%s, %s, %s, %s, %s, 'DRAFT')
+            """,
             (entry_id, cmd.organization_id, cmd.fiscal_period_id, posting_id, "synthetic receipt"),
         )
         for idx, line in enumerate(lines, start=1):
             cur.execute(
                 """
-                    INSERT INTO spike_post.journal_entry_lines
-                        (id, organization_id, journal_entry_id, line_no, account_code, debit, credit)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s)
-                    """,
+                INSERT INTO spike_post.journal_entry_lines
+                    (id, organization_id, journal_entry_id, line_no, account_code, debit, credit)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                """,
                 (uuid4(), cmd.organization_id, entry_id, idx, line.account_code, line.debit, line.credit),
             )
+        cur.execute(
+            """
+            UPDATE spike_post.journal_entries
+            SET status = 'POSTED'
+            WHERE organization_id = %s AND id = %s
+            """,
+            (cmd.organization_id, entry_id),
+        )
         if fail_before_outbox:
             raise SimulatedFaultError("injected fault before outbox")
         result = {
@@ -311,18 +356,18 @@ def post_receipt(
         }
         cur.execute(
             """
-                INSERT INTO spike_post.outbox_events (id, organization_id, posting_id, event_type, payload)
-                VALUES (%s, %s, %s, %s, %s::jsonb)
-                """,
+            INSERT INTO spike_post.outbox_events (id, organization_id, posting_id, event_type, payload)
+            VALUES (%s, %s, %s, %s, %s::jsonb)
+            """,
             (uuid4(), cmd.organization_id, posting_id, "stock.receipt.posted", json.dumps(result)),
         )
         cur.execute(
             """
-                UPDATE spike_post.idempotency_keys
-                SET posting_id = %s, result_payload = %s::jsonb
-                WHERE organization_id = %s AND operation = 'RECEIPT_POST'
-                  AND actor_id = %s AND idem_key = %s
-                """,
+            UPDATE spike_post.idempotency_keys
+            SET posting_id = %s, result_payload = %s::jsonb
+            WHERE organization_id = %s AND operation = 'RECEIPT_POST'
+              AND actor_id = %s AND idem_key = %s
+            """,
             (posting_id, json.dumps(result), cmd.organization_id, cmd.actor_id, cmd.idempotency_key),
         )
         return PostingOutcome(
@@ -349,111 +394,158 @@ def reverse_receipt(
             "original_posting_id": original_posting_id,
         }
     )
-    with conn.transaction(), conn.cursor() as cur:
-        set_tenant_context(cur, organization_id)
-        replayed = _claim_idempotency(
-            cur, organization_id, "RECEIPT_REVERSE", actor_id, idempotency_key, request_hash
-        )
-        if replayed is not None:
-            return PostingOutcome(
-                posting_id=UUID(replayed["posting_id"]),
-                journal_entry_id=UUID(replayed["journal_entry_id"]),
-                movement_id=UUID(replayed["movement_id"]),
-                value=Decimal(replayed["value"]),
-                replayed=True,
+    try:
+        with conn.transaction(), conn.cursor() as cur:
+            set_tenant_context(cur, organization_id)
+            replayed = _claim_idempotency(
+                cur, organization_id, "RECEIPT_REVERSE", actor_id, idempotency_key, request_hash
             )
-        _lock_open_period(cur, organization_id, fiscal_period_id)
-        cur.execute(
-            """
-                SELECT id, warehouse_id, variant_id, qty_delta, value_delta
+            if replayed is not None:
+                return PostingOutcome(
+                    posting_id=UUID(replayed["posting_id"]),
+                    journal_entry_id=UUID(replayed["journal_entry_id"]),
+                    movement_id=UUID(replayed["movement_id"]),
+                    value=Decimal(replayed["value"]),
+                    replayed=True,
+                )
+            _lock_open_period(cur, organization_id, fiscal_period_id)
+            cur.execute(
+                """
+                SELECT id, warehouse_id, variant_id, qty_delta, value_delta, reversal_of_id
                 FROM spike_post.stock_movements
                 WHERE organization_id = %s AND posting_id = %s
                 """,
-            (organization_id, original_posting_id),
-        )
-        orig_mov_id, warehouse_id, variant_id, qty_delta, value_delta = cur.fetchone()
-        cur.execute(
-            """
-                SELECT id FROM spike_post.journal_entries
+                (organization_id, original_posting_id),
+            )
+            mov_row = cur.fetchone()
+            if mov_row is None:
+                raise NotFoundError("original stock movement not found")
+            orig_mov_id, warehouse_id, variant_id, qty_delta, value_delta, mov_reversal_of = mov_row
+            if mov_reversal_of is not None:
+                raise AlreadyReversedError("cannot reverse a reversal movement")
+            cur.execute(
+                """
+                SELECT id, reversal_of_id FROM spike_post.journal_entries
                 WHERE organization_id = %s AND posting_id = %s
                 """,
-            (organization_id, original_posting_id),
-        )
-        (orig_je_id,) = cur.fetchone()
-        cur.execute(
-            """
+                (organization_id, original_posting_id),
+            )
+            je_row = cur.fetchone()
+            if je_row is None:
+                raise NotFoundError("original journal entry not found")
+            orig_je_id, je_reversal_of = je_row
+            if je_reversal_of is not None:
+                raise AlreadyReversedError("cannot reverse a reversal journal entry")
+            cur.execute(
+                """
+                SELECT 1
+                FROM spike_post.stock_movements
+                WHERE organization_id = %s AND reversal_of_id = %s
+                """,
+                (organization_id, orig_mov_id),
+            )
+            if cur.fetchone() is not None:
+                raise AlreadyReversedError("original receipt already reversed")
+            cur.execute(
+                """
                 SELECT account_code, debit, credit
                 FROM spike_post.journal_entry_lines
                 WHERE organization_id = %s AND journal_entry_id = %s
                 ORDER BY line_no
                 """,
-            (organization_id, orig_je_id),
-        )
-        orig_lines = cur.fetchall()
-        on_hand, reserved, inv_value = _lock_stock_balance(cur, organization_id, warehouse_id, variant_id)
-        if on_hand - reserved < qty_delta:
-            raise InsufficientStockError("cannot reverse reserved or consumed stock")
-        posting_id = uuid4()
-        movement_id = uuid4()
-        entry_id = uuid4()
-        cur.execute(
-            """
+                (organization_id, orig_je_id),
+            )
+            orig_lines = cur.fetchall()
+            on_hand, reserved, inv_value = _lock_stock_balance(
+                cur, organization_id, warehouse_id, variant_id
+            )
+            if on_hand - reserved < qty_delta:
+                raise InsufficientStockError("cannot reverse reserved or consumed stock")
+            posting_id = uuid4()
+            movement_id = uuid4()
+            entry_id = uuid4()
+            cur.execute(
+                """
                 INSERT INTO spike_post.stock_movements
                     (id, organization_id, posting_id, warehouse_id, variant_id,
                      qty_delta, value_delta, reversal_of_id)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                 """,
-            (movement_id, organization_id, posting_id, warehouse_id, variant_id,
-             -qty_delta, -value_delta, orig_mov_id),
-        )
-        cur.execute(
-            """
+                (
+                    movement_id,
+                    organization_id,
+                    posting_id,
+                    warehouse_id,
+                    variant_id,
+                    -qty_delta,
+                    -value_delta,
+                    orig_mov_id,
+                ),
+            )
+            cur.execute(
+                """
                 UPDATE spike_post.stock_balances
                 SET on_hand = %s, inventory_value = %s
                 WHERE organization_id = %s AND warehouse_id = %s AND variant_id = %s
                 """,
-            (on_hand - qty_delta, inv_value - value_delta, organization_id, warehouse_id, variant_id),
-        )
-        cur.execute(
-            """
-                INSERT INTO spike_post.journal_entries
-                    (id, organization_id, fiscal_period_id, posting_id, description, reversal_of_id)
-                VALUES (%s, %s, %s, %s, %s, %s)
-                """,
-            (entry_id, organization_id, fiscal_period_id, posting_id,
-             "synthetic receipt reversal", orig_je_id),
-        )
-        for idx, (account_code, debit, credit) in enumerate(orig_lines, start=1):
+                (on_hand - qty_delta, inv_value - value_delta, organization_id, warehouse_id, variant_id),
+            )
             cur.execute(
                 """
+                INSERT INTO spike_post.journal_entries
+                    (id, organization_id, fiscal_period_id, posting_id, description, status, reversal_of_id)
+                VALUES (%s, %s, %s, %s, %s, 'DRAFT', %s)
+                """,
+                (entry_id, organization_id, fiscal_period_id, posting_id, "synthetic receipt reversal", orig_je_id),
+            )
+            for idx, (account_code, debit, credit) in enumerate(orig_lines, start=1):
+                cur.execute(
+                    """
                     INSERT INTO spike_post.journal_entry_lines
                         (id, organization_id, journal_entry_id, line_no, account_code, debit, credit)
                     VALUES (%s, %s, %s, %s, %s, %s, %s)
                     """,
-                (uuid4(), organization_id, entry_id, idx, account_code, credit, debit),
+                    (uuid4(), organization_id, entry_id, idx, account_code, credit, debit),
+                )
+            cur.execute(
+                """
+                UPDATE spike_post.journal_entries
+                SET status = 'POSTED'
+                WHERE organization_id = %s AND id = %s
+                """,
+                (organization_id, entry_id),
             )
-        result = {
-            "posting_id": str(posting_id),
-            "journal_entry_id": str(entry_id),
-            "movement_id": str(movement_id),
-            "value": format(value_delta, "f"),
-        }
-        cur.execute(
-            """
+            result = {
+                "posting_id": str(posting_id),
+                "journal_entry_id": str(entry_id),
+                "movement_id": str(movement_id),
+                "value": format(value_delta, "f"),
+            }
+            cur.execute(
+                """
+                INSERT INTO spike_post.outbox_events (id, organization_id, posting_id, event_type, payload)
+                VALUES (%s, %s, %s, %s, %s::jsonb)
+                """,
+                (uuid4(), organization_id, posting_id, "stock.receipt.reversed", json.dumps(result)),
+            )
+            cur.execute(
+                """
                 UPDATE spike_post.idempotency_keys
                 SET posting_id = %s, result_payload = %s::jsonb
                 WHERE organization_id = %s AND operation = 'RECEIPT_REVERSE'
                   AND actor_id = %s AND idem_key = %s
                 """,
-            (posting_id, json.dumps(result), organization_id, actor_id, idempotency_key),
-        )
-        return PostingOutcome(
-            posting_id=posting_id,
-            journal_entry_id=entry_id,
-            movement_id=movement_id,
-            value=value_delta,
-            replayed=False,
-        )
+                (posting_id, json.dumps(result), organization_id, actor_id, idempotency_key),
+            )
+            return PostingOutcome(
+                posting_id=posting_id,
+                journal_entry_id=entry_id,
+                movement_id=movement_id,
+                value=value_delta,
+                replayed=False,
+            )
+    except errors.UniqueViolation as exc:
+        raise AlreadyReversedError("original receipt already reversed") from exc
 
 
 def close_period(conn: Any, organization_id: UUID, fiscal_period_id: UUID) -> None:
@@ -461,20 +553,22 @@ def close_period(conn: Any, organization_id: UUID, fiscal_period_id: UUID) -> No
         set_tenant_context(cur, organization_id)
         cur.execute(
             """
-                SELECT status FROM spike_post.fiscal_periods
-                WHERE organization_id = %s AND id = %s
-                FOR UPDATE
-                """,
+            SELECT status FROM spike_post.fiscal_periods
+            WHERE organization_id = %s AND id = %s
+            FOR UPDATE
+            """,
             (organization_id, fiscal_period_id),
         )
         row = cur.fetchone()
         if row is None:
             raise ClosedPeriodError("fiscal period missing")
+        if row[0] != "OPEN":
+            raise ClosedPeriodError("fiscal period already closed")
         cur.execute(
             """
-                UPDATE spike_post.fiscal_periods
-                SET status = 'CLOSED'
-                WHERE organization_id = %s AND id = %s
-                """,
+            UPDATE spike_post.fiscal_periods
+            SET status = 'CLOSED'
+            WHERE organization_id = %s AND id = %s
+            """,
             (organization_id, fiscal_period_id),
         )
