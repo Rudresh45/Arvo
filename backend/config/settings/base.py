@@ -34,6 +34,8 @@ INSTALLED_APPS = [
     "apps.access",
     "apps.configuration",
     "apps.masters",
+    "apps.inventory",
+    "apps.finance",
 ]
 
 MIDDLEWARE = [
