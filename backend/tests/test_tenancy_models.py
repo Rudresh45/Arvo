@@ -1,4 +1,7 @@
 # test_tenancy_models.py - Verifies tenancy models, constraints, token hashing, and membership transitions.
+from unittest.mock import MagicMock, patch
+from uuid import uuid4
+
 import pytest
 
 from apps.tenancy.models import (
@@ -9,6 +12,7 @@ from apps.tenancy.models import (
     Organization,
     Warehouse,
 )
+from apps.tenancy.selectors import UserMembershipSummary, active_memberships_for_user
 from apps.tenancy.services import (
     assert_membership_transition,
     generate_invitation_token,
@@ -63,3 +67,26 @@ def test_membership_transition_rules() -> None:
         assert_membership_transition(MembershipStatus.REVOKED, MembershipStatus.ACTIVE)
     with pytest.raises(ValueError, match="illegal membership transition"):
         assert_membership_transition(MembershipStatus.INVITED, MembershipStatus.SUSPENDED)
+
+
+def test_active_memberships_for_user_uses_bootstrap_function() -> None:
+    user_id, org_id, mem_id = uuid4(), uuid4(), uuid4()
+    mock_cursor = MagicMock()
+    mock_cursor.fetchall.return_value = [(org_id, "tenant-a", mem_id, "ACTIVE")]
+    mock_cm = MagicMock()
+    mock_cm.__enter__.return_value = mock_cursor
+    with patch("apps.tenancy.selectors.connection.cursor", return_value=mock_cm):
+        rows = active_memberships_for_user(user_id)
+    assert rows == [
+        UserMembershipSummary(
+            organization_id=org_id,
+            organization_slug="tenant-a",
+            membership_id=mem_id,
+            status="ACTIVE",
+        )
+    ]
+    executed_sql, executed_params = mock_cursor.execute.call_args.args
+    assert "resolve_user_memberships(%s)" in executed_sql
+    assert executed_params == (user_id,)
+    with pytest.raises(TypeError):
+        active_memberships_for_user(str(user_id))  # type: ignore[arg-type]

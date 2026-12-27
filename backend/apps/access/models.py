@@ -46,7 +46,7 @@ class Role(TenantScopedModel):
 
 
 class RolePermission(TenantScopedModel):
-    role = models.ForeignKey(Role, on_delete=models.CASCADE, related_name="role_permissions")
+    role = models.ForeignKey(Role, on_delete=models.PROTECT, related_name="role_permissions")
     permission = models.ForeignKey(Permission, on_delete=models.PROTECT, related_name="role_links")
 
     class Meta:

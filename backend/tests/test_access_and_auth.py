@@ -3,26 +3,33 @@ from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
 import pytest
-from rest_framework.test import APIClient
+from django.db import models
+from rest_framework import exceptions
+from rest_framework.test import APIClient, APIRequestFactory, force_authenticate
 
 from apps.access.api import (
+    ACTIVE_ORG_SESSION_KEY,
     INVALID_CREDENTIALS_MSG,
     LoginSerializer,
     LoginView,
+    MeView,
     SwitchOrganizationView,
 )
 from apps.access.models import Role, RolePermission, RoleScopeType, UserRole
 from apps.access.services import GrantSnapshot, has_scoped_permission
 from apps.identity.models import User
+from common.api.errors import PermissionDeniedError
+from common.security.authentication import CsrfEnforcingSessionAuthentication
 
 
-def test_access_constraints_include_scope_shape_and_composite_uniqueness() -> None:
+def test_access_constraints_include_scope_shape_and_protect_on_role_permission() -> None:
     assert {"roles_org_id_uniq", "roles_org_code_uniq"}.issubset(
         {c.name for c in Role._meta.constraints}
     )
     assert "role_permissions_org_role_perm_uniq" in {
         c.name for c in RolePermission._meta.constraints
     }
+    assert RolePermission._meta.get_field("role").remote_field.on_delete is models.PROTECT
     assert {
         "user_roles_org_id_uniq",
         "user_roles_valid_scope_shape",
@@ -77,7 +84,26 @@ def test_login_serializer_enforces_exclusive_mode() -> None:
     ).is_valid()
 
 
-def test_login_returns_generic_401_on_invalid_credentials_and_rotates_on_csrf() -> None:
+def test_csrf_endpoint_and_consistent_csrf_error_code() -> None:
+    resp = APIClient().get("/api/v1/auth/csrf/")
+    assert resp.status_code == 200
+    assert resp.json()["csrf_token"]
+    assert "csrftoken" in resp.cookies
+
+    auth = CsrfEnforcingSessionAuthentication()
+    with (
+        patch(
+            "rest_framework.authentication.SessionAuthentication.enforce_csrf",
+            side_effect=exceptions.PermissionDenied("CSRF Failed: bad token"),
+        ),
+        pytest.raises(PermissionDeniedError) as exc_info,
+    ):
+        auth.enforce_csrf(MagicMock())
+    assert exc_info.value.error_code == "csrf_failed"
+    assert exc_info.value.status_code == 403
+
+
+def test_login_returns_generic_401_and_manages_active_org_session() -> None:
     client = APIClient()
     with patch("apps.access.api._authenticate_dual_mode", return_value=(None, None)):
         resp = client.post(
@@ -98,6 +124,62 @@ def test_login_returns_generic_401_on_invalid_credentials_and_rotates_on_csrf() 
     assert csrf_resp.status_code == 403
     assert csrf_resp.json()["error_code"] == "csrf_failed"
 
+    staff = User(display_name="Staff One", is_active=True)
+    org_id = uuid4()
+    fake_session: dict[str, object] = {}
+
+    def _fake_login(request: object, _user: object, backend: str = "") -> None:
+        request.session = fake_session  # type: ignore[attr-defined]
+
+    with (
+        patch("apps.access.api._authenticate_dual_mode", return_value=(staff, org_id)),
+        patch("apps.access.api.login", side_effect=_fake_login),
+    ):
+        staff_resp = client.post(
+            "/api/v1/auth/login/",
+            {"organization_slug": "org-a", "staff_username": "cashier", "password": "pw"},
+            format="json",
+        )
+    assert staff_resp.status_code == 200
+    assert staff_resp.json()["active_organization_id"] == str(org_id)
+    assert fake_session[ACTIVE_ORG_SESSION_KEY] == str(org_id)
+
+    with (
+        patch("apps.access.api._authenticate_dual_mode", return_value=(staff, None)),
+        patch("apps.access.api.login", side_effect=_fake_login),
+    ):
+        email_resp = client.post(
+            "/api/v1/auth/login/",
+            {"email": "owner@example.invalid", "password": "pw"},
+            format="json",
+        )
+    assert email_resp.status_code == 200
+    assert email_resp.json()["active_organization_id"] is None
+    assert ACTIVE_ORG_SESSION_KEY not in fake_session
+
+
+def test_me_clears_revoked_or_malformed_session_org_id() -> None:
+    user = User(
+        email="owner@example.invalid",
+        email_normalized="owner@example.invalid",
+        display_name="Owner",
+        is_active=True,
+    )
+    org_id = uuid4()
+    factory = APIRequestFactory()
+    view = MeView.as_view()
+
+    for raw_org_id in (str(org_id), "not-a-uuid"):
+        request_session: dict[str, object] = {ACTIVE_ORG_SESSION_KEY: raw_org_id}
+        req = factory.get("/api/v1/auth/me/")
+        req.session = request_session
+        force_authenticate(req, user=user)
+        with patch("apps.access.api._has_active_membership", return_value=False):
+            resp = view(req)
+        assert resp.status_code == 200
+        assert resp.data["active_organization_id"] is None
+        assert ACTIVE_ORG_SESSION_KEY not in request_session
+
 
 def test_switch_organization_denies_without_active_membership_even_for_superuser() -> None:
     superuser = User(
@@ -109,13 +191,7 @@ def test_switch_organization_denies_without_active_membership_even_for_superuser
     )
     client = APIClient()
     client.force_authenticate(user=superuser)
-    fake_qs = MagicMock()
-    fake_qs.exists.return_value = False
-    with (
-        patch("apps.access.api.transaction.atomic"),
-        patch("apps.access.api.set_tenant_context"),
-        patch("apps.access.api.Membership.objects.filter", return_value=fake_qs),
-    ):
+    with patch("apps.access.api._has_active_membership", return_value=False):
         resp = client.post(
             "/api/v1/auth/switch-organization/",
             {"organization_id": str(uuid4())},
