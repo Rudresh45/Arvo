@@ -180,6 +180,17 @@ def test_concurrent_reserve_last_stock(post_env: dict[str, object]) -> None:
 
 def test_journal_triggers_immutability_and_post_commit_append(post_env: dict[str, object]) -> None:
     with psycopg.connect(RUNTIME_DSN) as conn:
+        with pytest.raises(errors.RaiseException, match="journal_entry_not_posted"), conn.transaction(), conn.cursor() as cur:
+            set_tenant_context(cur, post_env["org_id"])
+            cur.execute(
+                """
+                INSERT INTO spike_post.journal_entries
+                    (id, organization_id, fiscal_period_id, posting_id, description, status)
+                VALUES (%s, %s, %s, %s, 'lingering-draft', 'DRAFT')
+                """,
+                (uuid4(), post_env["org_id"], post_env["period_id"], uuid4()),
+            )
+
         with pytest.raises(errors.RaiseException, match="journal_requires_two_lines"), conn.transaction(), conn.cursor() as cur:
             set_tenant_context(cur, post_env["org_id"])
             je_id = uuid4()
@@ -262,9 +273,30 @@ def test_journal_triggers_immutability_and_post_commit_append(post_env: dict[str
 
         with pytest.raises(errors.InsufficientPrivilege), conn.transaction(), conn.cursor() as cur:
             set_tenant_context(cur, post_env["org_id"])
+            cur.execute(
+                "UPDATE spike_post.journal_entries SET description = 'x' WHERE id = %s",
+                (posted.journal_entry_id,),
+            )
+
+        with pytest.raises(errors.InsufficientPrivilege), conn.transaction(), conn.cursor() as cur:
+            set_tenant_context(cur, post_env["org_id"])
             cur.execute("DELETE FROM spike_post.stock_movements WHERE id = %s", (posted.movement_id,))
 
     with psycopg.connect(MIGRATOR_DSN) as conn:
+        with pytest.raises(errors.RaiseException, match="immutable_ledger_row"), conn.transaction(), conn.cursor() as cur:
+            draft_id = uuid4()
+            cur.execute(
+                """
+                INSERT INTO spike_post.journal_entries
+                    (id, organization_id, fiscal_period_id, posting_id, description, status)
+                VALUES (%s, %s, %s, %s, 'draft-tamper', 'DRAFT')
+                """,
+                (draft_id, post_env["org_id"], post_env["period_id"], uuid4()),
+            )
+            cur.execute(
+                "UPDATE spike_post.journal_entries SET description = 'tampered', status = 'POSTED' WHERE id = %s",
+                (draft_id,),
+            )
         for sql, params in (
             ("UPDATE spike_post.stock_movements SET qty_delta = 99 WHERE id = %s", (posted.movement_id,)),
             ("DELETE FROM spike_post.stock_movements WHERE id = %s", (posted.movement_id,)),
@@ -356,6 +388,16 @@ def test_reversal_validation_outbox_replay_and_concurrency(post_env: dict[str, o
             winner_key,
         )
         assert replay.replayed
+
+        with pytest.raises(AlreadyReversedError):
+            reverse_receipt(
+                conn,
+                post_env["org_id"],
+                post_env["actor_id"],
+                post_env["period_id"],
+                posted.posting_id,
+                "rev-seq",
+            )
 
         with pytest.raises(AlreadyReversedError):
             reverse_receipt(

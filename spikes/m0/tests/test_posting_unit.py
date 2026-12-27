@@ -60,8 +60,10 @@ def test_payload_hash_handles_scale_zero_and_invalid_inputs() -> None:
         hash_payload({"amount": 10.5})
     with pytest.raises(ValueError):
         hash_payload({"amount": Decimal("NaN")})
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match="hash payload dict keys must be str"):
         hash_payload({1: "value"})  # type: ignore[dict-item]
+    with pytest.raises(TypeError, match="hash payload dict keys must be str"):
+        hash_payload({1: "a", "1": "b"})  # type: ignore[dict-item]
 
 
 def test_compute_receipt_value_rejects_zero_and_sub_paise() -> None:

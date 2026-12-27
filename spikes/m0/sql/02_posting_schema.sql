@@ -49,7 +49,8 @@ CREATE TABLE spike_post.stock_movements (
     value_delta numeric(20, 2) NOT NULL,
     reversal_of_id uuid,
     UNIQUE (organization_id, id),
-    UNIQUE (organization_id, reversal_of_id),
+    CONSTRAINT stock_movements_unique_reversal UNIQUE (organization_id, reversal_of_id),
+    CHECK (reversal_of_id IS NULL OR reversal_of_id <> id),
     FOREIGN KEY (organization_id, reversal_of_id)
         REFERENCES spike_post.stock_movements (organization_id, id)
 );
@@ -63,7 +64,8 @@ CREATE TABLE spike_post.journal_entries (
     status varchar(16) NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT', 'POSTED')),
     reversal_of_id uuid,
     UNIQUE (organization_id, id),
-    UNIQUE (organization_id, reversal_of_id),
+    CONSTRAINT journal_entries_unique_reversal UNIQUE (organization_id, reversal_of_id),
+    CHECK (reversal_of_id IS NULL OR reversal_of_id <> id),
     FOREIGN KEY (organization_id, fiscal_period_id)
         REFERENCES spike_post.fiscal_periods (organization_id, id),
     FOREIGN KEY (organization_id, reversal_of_id)

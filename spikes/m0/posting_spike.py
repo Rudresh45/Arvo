@@ -12,6 +12,9 @@ from psycopg import errors
 
 MONEY_QUANT = Decimal("0.01")
 QTY_QUANT = Decimal("0.000001")
+REVERSAL_UNIQUE_CONSTRAINTS = frozenset(
+    {"stock_movements_unique_reversal", "journal_entries_unique_reversal"}
+)
 
 
 class SpikeError(Exception):
@@ -108,12 +111,10 @@ def _normalize_for_hash(value: Any) -> Any:
     if isinstance(value, UUID):
         return str(value)
     if isinstance(value, dict):
-        normalized: dict[str, Any] = {}
-        for k in sorted(value.keys()):
+        for k in value:
             if not isinstance(k, str):
                 raise TypeError(f"hash payload dict keys must be str, got {type(k).__name__}")
-            normalized[k] = _normalize_for_hash(value[k])
-        return normalized
+        return {k: _normalize_for_hash(value[k]) for k in sorted(value)}
     if isinstance(value, (list, tuple)):
         return [_normalize_for_hash(item) for item in value]
     return value
@@ -438,16 +439,6 @@ def reverse_receipt(
                 raise AlreadyReversedError("cannot reverse a reversal journal entry")
             cur.execute(
                 """
-                SELECT 1
-                FROM spike_post.stock_movements
-                WHERE organization_id = %s AND reversal_of_id = %s
-                """,
-                (organization_id, orig_mov_id),
-            )
-            if cur.fetchone() is not None:
-                raise AlreadyReversedError("original receipt already reversed")
-            cur.execute(
-                """
                 SELECT account_code, debit, credit
                 FROM spike_post.journal_entry_lines
                 WHERE organization_id = %s AND journal_entry_id = %s
@@ -459,6 +450,16 @@ def reverse_receipt(
             on_hand, reserved, inv_value = _lock_stock_balance(
                 cur, organization_id, warehouse_id, variant_id
             )
+            cur.execute(
+                """
+                SELECT 1
+                FROM spike_post.stock_movements
+                WHERE organization_id = %s AND reversal_of_id = %s
+                """,
+                (organization_id, orig_mov_id),
+            )
+            if cur.fetchone() is not None:
+                raise AlreadyReversedError("original receipt already reversed")
             if on_hand - reserved < qty_delta:
                 raise InsufficientStockError("cannot reverse reserved or consumed stock")
             posting_id = uuid4()
@@ -545,7 +546,9 @@ def reverse_receipt(
                 replayed=False,
             )
     except errors.UniqueViolation as exc:
-        raise AlreadyReversedError("original receipt already reversed") from exc
+        if exc.diag.constraint_name in REVERSAL_UNIQUE_CONSTRAINTS:
+            raise AlreadyReversedError("original receipt already reversed") from exc
+        raise
 
 
 def close_period(conn: Any, organization_id: UUID, fiscal_period_id: UUID) -> None:
