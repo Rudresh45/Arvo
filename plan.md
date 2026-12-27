@@ -19,6 +19,7 @@
 | D-009 | Accounting policies, costing rules, tax eligibility, golden fixture, and CA approval remain pending; synthetic spike fixtures do not approve policy | PENDING | M0-003, M0-007 |
 | D-010 | Provisional early `backend/` bootstrap (`backend/pyproject.toml`, `backend/uv.lock`, `apps.identity` + `0001_initial.py`, `docs/api/openapi.yaml`) created prior to M0 gate and live PG 18.7 verification; `docs/api/openapi.yaml` is NOT a verified API contract until real PG tests pass | PENDING OWNER CONFIRMATION | [ADR-0002](docs/architecture/adr/ADR-0002-toolchain-and-infrastructure.md), [m0-006](docs/testing/evidence/m0-006-compatibility.md) |
 | D-011 | In-repo authority note: external `docs/07-implementation-plan.md` is absent from repo; `plan.md` and accepted ADRs govern scope until imported and reconciled | RECORDED (pending import/supersession decision) | [AGENTS.md](AGENTS.md) §1 |
+| D-012 | Owner directed continuing into Phase 1 (`M1-01` infra scaffolding) while M0 signoffs and live PG 18.7 verification remain tracked as `BLOCKED` | IN PROGRESS (infra only; no M1 business posting before M0 signoffs) | [compose.yaml](compose.yaml), [ci.yml](.github/workflows/ci.yml) |
 
 ## 2. Product Scope Baseline
 
