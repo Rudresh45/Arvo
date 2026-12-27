@@ -12,6 +12,8 @@ CREATE ROLE arvo_spike_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPL
 CREATE ROLE arvo_spike_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '<replace>';
 CREATE ROLE arvo_spike_bootstrap LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '<replace>';
 CREATE ROLE arvo_spike_dispatcher LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '<replace>';
+CREATE ROLE arvo_spike_fn_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+GRANT arvo_spike_fn_owner TO arvo_spike_migrator;
 GRANT CONNECT, CREATE ON DATABASE arvo_m0_spike TO arvo_spike_migrator;
 GRANT CONNECT ON DATABASE arvo_m0_spike TO arvo_spike_runtime, arvo_spike_bootstrap, arvo_spike_dispatcher;
 ```
@@ -33,4 +35,4 @@ uv run pytest tests/test_rls_pg.py tests/test_posting_pg.py
 uv run ruff check .
 ```
 
-`test_rls_pg.py` and `test_posting_pg.py` skip automatically with a clear reason if the isolated spike DSN environment variables are unset. Tear down with `DROP DATABASE arvo_m0_spike;` and drop the four spike roles after capturing evidence under `docs/testing/evidence/`.
+`test_rls_pg.py` and `test_posting_pg.py` skip automatically with a clear reason if the isolated spike DSN environment variables are unset. Tear down with `DROP DATABASE arvo_m0_spike;` and drop the five spike roles after capturing evidence under `docs/testing/evidence/`.
