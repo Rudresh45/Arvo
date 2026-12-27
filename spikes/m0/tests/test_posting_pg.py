@@ -301,6 +301,7 @@ def test_journal_triggers_immutability_and_post_commit_append(post_env: dict[str
             ("UPDATE spike_post.stock_movements SET qty_delta = 99 WHERE id = %s", (posted.movement_id,)),
             ("DELETE FROM spike_post.stock_movements WHERE id = %s", (posted.movement_id,)),
             ("UPDATE spike_post.journal_entries SET description = 'x' WHERE id = %s", (posted.journal_entry_id,)),
+            ("UPDATE spike_post.journal_entries SET status = 'DRAFT' WHERE id = %s", (posted.journal_entry_id,)),
             ("DELETE FROM spike_post.journal_entries WHERE id = %s", (posted.journal_entry_id,)),
             (
                 "UPDATE spike_post.journal_entry_lines SET debit = 1 WHERE journal_entry_id = %s",

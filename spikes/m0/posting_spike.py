@@ -268,9 +268,7 @@ def post_receipt(
     cmd: ReceiptCommand,
     fail_before_outbox: bool = False,
 ) -> PostingOutcome:
-    raw_qty = require_decimal(cmd.qty, "qty")
-    raw_cost = require_decimal(cmd.unit_cost, "unit_cost")
-    qty, value = compute_receipt_value(raw_qty, raw_cost)
+    qty, value = compute_receipt_value(cmd.qty, cmd.unit_cost)
     lines = (
         JournalLineDraft(account_code="INVENTORY_SYNTH", debit=value),
         JournalLineDraft(account_code="GRNI_SYNTH", credit=value),
@@ -282,8 +280,8 @@ def post_receipt(
             "fiscal_period_id": cmd.fiscal_period_id,
             "warehouse_id": cmd.warehouse_id,
             "variant_id": cmd.variant_id,
-            "qty": raw_qty,
-            "unit_cost": raw_cost,
+            "qty": cmd.qty,
+            "unit_cost": cmd.unit_cost,
         }
     )
     with conn.transaction(), conn.cursor() as cur:

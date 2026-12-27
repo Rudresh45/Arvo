@@ -144,6 +144,11 @@ def test_spike_roles_are_unprivileged_and_non_owners(rls_data: dict[str, object]
             )
             assert cur.fetchone()[0] is False
 
+        cur.execute(
+            "SELECT has_schema_privilege('arvo_spike_fn_owner', 'spike_rls', 'CREATE')"
+        )
+        assert cur.fetchone()[0] is False
+
 
 def test_runtime_role_fails_closed_without_or_empty_context(rls_data: dict[str, object]) -> None:
     with psycopg.connect(RUNTIME_DSN) as conn, conn.cursor() as cur:

@@ -132,7 +132,7 @@ CREATE POLICY durable_jobs_owner_scope ON spike_rls.durable_jobs
 GRANT SELECT, INSERT, UPDATE ON spike_rls.memberships, spike_rls.branches, spike_rls.warehouses, spike_rls.durable_jobs
     TO arvo_spike_runtime;
 GRANT SELECT ON spike_rls.memberships TO arvo_spike_fn_owner;
-GRANT SELECT, UPDATE ON spike_rls.durable_jobs TO arvo_spike_fn_owner;
+GRANT SELECT, UPDATE (status, lease_owner, lease_until) ON spike_rls.durable_jobs TO arvo_spike_fn_owner;
 
 CREATE OR REPLACE FUNCTION spike_rls.resolve_user_memberships(p_user_id uuid)
 RETURNS TABLE (organization_id uuid, membership_id uuid, status varchar)
