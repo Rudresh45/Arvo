@@ -7,7 +7,7 @@ import { ErrorBanner } from "@/components/feedback/Feedback";
 import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ResourceListScreen } from "@/features/shared/ResourceListScreen";
-import { ApiError, apiRequest } from "@/lib/api/client";
+import { ApiError, apiRequest, toApiError } from "@/lib/api/client";
 import type { ApprovalRecord } from "@/lib/api/types";
 
 export default function ApprovalsPage() {
@@ -28,7 +28,7 @@ export default function ApprovalsPage() {
       setTarget(null);
       setRefreshKey((k) => k + 1);
     } catch (err) {
-      setError(err instanceof ApiError ? err : null);
+      setError(toApiError(err, "Could not record approval decision."));
       setTarget(null);
     } finally {
       setBusy(false);

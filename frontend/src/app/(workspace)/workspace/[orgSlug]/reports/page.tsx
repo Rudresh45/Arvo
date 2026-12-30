@@ -7,7 +7,7 @@ import { EmptyState, ErrorBanner, LoadingSkeleton } from "@/components/feedback/
 import { Button } from "@/components/ui/Button";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { ApiError, apiRequest } from "@/lib/api/client";
+import { ApiError, apiRequest, toApiError } from "@/lib/api/client";
 import type { AgingReportResponse, TrialBalanceResponse } from "@/lib/api/types";
 
 export default function ReportsPage() {
@@ -31,16 +31,7 @@ export default function ReportsPage() {
       if (err instanceof DOMException && err.name === "AbortError") {
         return;
       }
-      setError(
-        err instanceof ApiError
-          ? err
-          : new ApiError(0, {
-              error_code: "network_error",
-              message: "Could not load financial reports.",
-              field_errors: {},
-              request_id: "",
-            })
-      );
+      setError(toApiError(err, "Could not load financial reports."));
     } finally {
       setLoading(false);
     }

@@ -16,8 +16,16 @@ export interface PaginatedResponse<T> {
 export interface MeResponse {
   user_id: string;
   display_name: string;
-  email: string;
+  email: string | null;
   active_organization_id: string | null;
+  active_organization_slug: string | null;
+}
+
+export interface OrganizationOption {
+  organization_id: string;
+  slug: string;
+  legal_name: string;
+  membership_id: string;
 }
 
 export interface BranchRecord {

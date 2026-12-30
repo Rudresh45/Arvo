@@ -31,6 +31,7 @@ export async function ensureCsrfToken(): Promise<string> {
   const response = await fetch(`${API_BASE_URL}${API_V1_PREFIX}/auth/csrf/`, {
     method: "GET",
     credentials: "include",
+    cache: "no-store",
     headers: { Accept: "application/json" },
   });
   if (!response.ok) {
@@ -39,6 +40,18 @@ export async function ensureCsrfToken(): Promise<string> {
   const body = (await response.json()) as { csrf_token?: string };
   cachedCsrfToken = body.csrf_token ?? "";
   return cachedCsrfToken;
+}
+
+export function toApiError(err: unknown, fallbackMessage: string): ApiError {
+  if (err instanceof ApiError) {
+    return err;
+  }
+  return new ApiError(0, {
+    error_code: "network_error",
+    message: fallbackMessage,
+    field_errors: {},
+    request_id: "",
+  });
 }
 
 async function parseApiError(response: Response): Promise<ApiError> {
@@ -70,23 +83,38 @@ export interface RequestOptions {
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const method = options.method ?? "GET";
-  const headers: Record<string, string> = { Accept: "application/json" };
-  if (method !== "GET") {
-    headers["X-CSRFToken"] = await ensureCsrfToken();
-    headers["Content-Type"] = "application/json";
-  }
-  if (options.idempotencyKey) {
-    headers["Idempotency-Key"] = options.idempotencyKey;
-  }
   const url = `${API_BASE_URL}${API_V1_PREFIX}${path.startsWith("/") ? path : `/${path}`}`;
-  const response = await fetch(url, {
-    method,
-    credentials: "include",
-    headers,
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
-    signal: options.signal,
-  });
-  if (!response.ok) {
+  const send = async (): Promise<Response> => {
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (method !== "GET") {
+      headers["X-CSRFToken"] = await ensureCsrfToken();
+      headers["Content-Type"] = "application/json";
+    }
+    if (options.idempotencyKey) {
+      headers["Idempotency-Key"] = options.idempotencyKey;
+    }
+    return fetch(url, {
+      method,
+      credentials: "include",
+      headers,
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      signal: options.signal,
+    });
+  };
+
+  let response = await send();
+  if (!response.ok && method !== "GET" && response.status === 403) {
+    const parsed = await parseApiError(response);
+    if (parsed.errorCode === "csrf_failed") {
+      clearCsrfToken();
+      response = await send();
+      if (!response.ok) {
+        throw await parseApiError(response);
+      }
+    } else {
+      throw parsed;
+    }
+  } else if (!response.ok) {
     throw await parseApiError(response);
   }
   if (response.status === 204) {

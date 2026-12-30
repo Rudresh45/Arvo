@@ -1,11 +1,12 @@
 // ResourceListScreen.tsx - Fetches and displays a server-paginated API collection with standard feedback states.
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { PageHeader } from "@/components/layouts/PageHeader";
 import { DataTable, type ColumnDef } from "@/components/tables/DataTable";
 import { EmptyState, ErrorBanner, LoadingSkeleton } from "@/components/feedback/Feedback";
-import { ApiError, apiRequest } from "@/lib/api/client";
+import { ApiError, apiRequest, toApiError } from "@/lib/api/client";
 import type { PaginatedResponse } from "@/lib/api/types";
 
 interface ResourceListScreenProps<T extends { id: string }> {
@@ -33,6 +34,7 @@ export function ResourceListScreen<T extends { id: string }>({
   refreshKey = 0,
   onRowClick,
 }: ResourceListScreenProps<T>) {
+  const router = useRouter();
   const [offset, setOffset] = useState(0);
   const [data, setData] = useState<PaginatedResponse<T> | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
@@ -53,21 +55,17 @@ export function ResourceListScreen<T extends { id: string }>({
         if (err instanceof DOMException && err.name === "AbortError") {
           return;
         }
-        setError(
-          err instanceof ApiError
-            ? err
-            : new ApiError(0, {
-                error_code: "network_error",
-                message: "Could not reach the backend API.",
-                field_errors: {},
-                request_id: "",
-              })
-        );
+        const apiErr = toApiError(err, "Could not reach the backend API.");
+        if (apiErr.status === 401) {
+          router.replace("/login");
+          return;
+        }
+        setError(apiErr);
       } finally {
         setLoading(false);
       }
     },
-    [endpoint, pageSize]
+    [endpoint, pageSize, router]
   );
 
   useEffect(() => {

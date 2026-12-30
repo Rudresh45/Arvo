@@ -7,7 +7,7 @@ import { ErrorBanner } from "@/components/feedback/Feedback";
 import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ResourceListScreen } from "@/features/shared/ResourceListScreen";
-import { ApiError, apiRequest, fieldErrorText } from "@/lib/api/client";
+import { ApiError, apiRequest, fieldErrorText, toApiError } from "@/lib/api/client";
 import type { ProductRecord } from "@/lib/api/types";
 
 export default function ProductsPage() {
@@ -33,16 +33,7 @@ export default function ProductsPage() {
       setFormOpen(false);
       setRefreshKey((k) => k + 1);
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err
-          : new ApiError(0, {
-              error_code: "network_error",
-              message: "Could not create product.",
-              field_errors: {},
-              request_id: "",
-            })
-      );
+      setError(toApiError(err, "Could not create product."));
     } finally {
       setBusy(false);
     }

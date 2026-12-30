@@ -6,7 +6,8 @@ import { useState, type FormEvent } from "react";
 import { FormField } from "@/components/forms/FormField";
 import { ErrorBanner } from "@/components/feedback/Feedback";
 import { Button } from "@/components/ui/Button";
-import { ApiError, apiRequest, clearCsrfToken, fieldErrorText } from "@/lib/api/client";
+import { ApiError, apiRequest, clearCsrfToken, fieldErrorText, toApiError } from "@/lib/api/client";
+import type { OrganizationOption } from "@/lib/api/types";
 
 type LoginMode = "email" | "staff";
 
@@ -46,20 +47,22 @@ export default function LoginPage() {
       clearCsrfToken();
       if (mode === "staff" && result.active_organization_id) {
         router.push(`/workspace/${encodeURIComponent(organizationSlug.trim().toLowerCase())}`);
+        return;
+      }
+      const orgs = await apiRequest<{ results: OrganizationOption[] }>("/auth/organizations/");
+      const onlyOrg = orgs.results[0];
+      if (orgs.results.length === 1 && onlyOrg) {
+        await apiRequest<{ active_organization_id: string }>("/auth/switch-organization/", {
+          method: "POST",
+          body: { organization_id: onlyOrg.organization_id },
+        });
+        clearCsrfToken();
+        router.push(`/workspace/${encodeURIComponent(onlyOrg.slug)}`);
       } else {
         router.push("/select-organization");
       }
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err
-          : new ApiError(0, {
-              error_code: "network_error",
-              message: "Could not reach the authentication server.",
-              field_errors: {},
-              request_id: "",
-            })
-      );
+      setError(toApiError(err, "Could not reach the authentication server."));
     } finally {
       setBusy(false);
     }

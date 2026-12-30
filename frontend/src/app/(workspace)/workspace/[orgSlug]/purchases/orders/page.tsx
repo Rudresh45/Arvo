@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { MoneyText } from "@/components/ui/MoneyText";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ResourceListScreen } from "@/features/shared/ResourceListScreen";
-import { ApiError, apiRequest } from "@/lib/api/client";
+import { ApiError, apiRequest, toApiError } from "@/lib/api/client";
 import type { PurchaseOrderRecord } from "@/lib/api/types";
 
 export default function PurchaseOrdersPage() {
@@ -29,7 +29,7 @@ export default function PurchaseOrdersPage() {
       setSelected(null);
       setRefreshKey((k) => k + 1);
     } catch (err) {
-      setError(err instanceof ApiError ? err : null);
+      setError(toApiError(err, "Could not approve purchase order."));
       setSelected(null);
     } finally {
       setBusy(false);

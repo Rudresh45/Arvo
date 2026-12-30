@@ -6,7 +6,7 @@ import { FormField } from "@/components/forms/FormField";
 import { ErrorBanner } from "@/components/feedback/Feedback";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/layouts/PageHeader";
-import { ApiError, apiRequest } from "@/lib/api/client";
+import { ApiError, apiRequest, toApiError } from "@/lib/api/client";
 
 interface PreviewResponse {
   batch: { id: string; row_count: number; error_count: number; status: string };
@@ -40,7 +40,7 @@ export default function ImportsPage() {
       });
       setResult(res);
     } catch (err) {
-      setError(err instanceof ApiError ? err : null);
+      setError(toApiError(err, "Could not preview CSV import."));
     } finally {
       setBusy(false);
     }
