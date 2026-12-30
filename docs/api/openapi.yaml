@@ -7,7 +7,7 @@ info:
 paths:
   /api/v1/access/audit-logs/:
     get:
-      operationId: access_audit_logs_retrieve
+      operationId: access_audit_logs_list
       tags:
       - access
       security:
@@ -17,11 +17,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AuditLog'
+                $ref: '#/components/schemas/PaginatedAuditLog'
           description: ''
   /api/v1/access/role-permissions/:
     get:
-      operationId: access_role_permissions_retrieve
+      operationId: access_role_permissions_list
       tags:
       - access
       security:
@@ -31,7 +31,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RolePermission'
+                $ref: '#/components/schemas/PaginatedRolePermission'
           description: ''
     post:
       operationId: access_role_permissions_create
@@ -46,7 +46,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -54,7 +54,7 @@ paths:
           description: ''
   /api/v1/access/roles/:
     get:
-      operationId: access_roles_retrieve
+      operationId: access_roles_list
       tags:
       - access
       security:
@@ -64,7 +64,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Role'
+                $ref: '#/components/schemas/PaginatedRole'
           description: ''
     post:
       operationId: access_roles_create
@@ -79,7 +79,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -87,7 +87,7 @@ paths:
           description: ''
   /api/v1/access/user-roles/:
     get:
-      operationId: access_user_roles_retrieve
+      operationId: access_user_roles_list
       tags:
       - access
       security:
@@ -97,7 +97,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserRole'
+                $ref: '#/components/schemas/PaginatedUserRole'
           description: ''
     post:
       operationId: access_user_roles_create
@@ -112,7 +112,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -134,7 +134,17 @@ paths:
       - cookieSession: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRole'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: ''
   /api/v1/auth/csrf/:
     get:
       operationId: auth_csrf_retrieve
@@ -144,17 +154,37 @@ paths:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfTokenResponse'
+          description: ''
   /api/v1/auth/login/:
     post:
       operationId: auth_login_create
       tags:
       - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
       security:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: ''
   /api/v1/auth/logout/:
     post:
       operationId: auth_logout_create
@@ -164,7 +194,11 @@ paths:
       - cookieSession: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoutResponse'
+          description: ''
   /api/v1/auth/me/:
     get:
       operationId: auth_me_retrieve
@@ -174,20 +208,54 @@ paths:
       - cookieSession: []
       responses:
         '200':
-          description: No response body
-  /api/v1/auth/switch-organization/:
-    post:
-      operationId: auth_switch_organization_create
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+          description: ''
+  /api/v1/auth/organizations/:
+    get:
+      operationId: auth_organizations_retrieve
       tags:
       - auth
       security:
       - cookieSession: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyOrganizationsResponse'
+          description: ''
+  /api/v1/auth/switch-organization/:
+    post:
+      operationId: auth_switch_organization_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SwitchOrganization'
+        required: true
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SwitchOrganizationResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: ''
   /api/v1/configuration/custom-fields/:
     get:
-      operationId: configuration_custom_fields_retrieve
+      operationId: configuration_custom_fields_list
       tags:
       - configuration
       security:
@@ -197,7 +265,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CustomFieldDefinition'
+                $ref: '#/components/schemas/PaginatedCustomFieldDefinition'
           description: ''
     post:
       operationId: configuration_custom_fields_create
@@ -212,7 +280,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -227,10 +295,14 @@ paths:
       - cookieSession: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedModuleRegistry'
+          description: ''
   /api/v1/configuration/org-modules/:
     get:
-      operationId: configuration_org_modules_retrieve
+      operationId: configuration_org_modules_list
       tags:
       - configuration
       security:
@@ -240,7 +312,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OrganizationModule'
+                $ref: '#/components/schemas/PaginatedOrganizationModule'
           description: ''
     post:
       operationId: configuration_org_modules_create
@@ -255,7 +327,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -263,7 +335,7 @@ paths:
           description: ''
   /api/v1/configuration/settings/:
     get:
-      operationId: configuration_settings_retrieve
+      operationId: configuration_settings_list
       tags:
       - configuration
       security:
@@ -273,11 +345,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OrganizationSettings'
+                $ref: '#/components/schemas/PaginatedOrganizationSettings'
           description: ''
   /api/v1/configuration/settings/{id}/:
     get:
-      operationId: configuration_settings_retrieve_2
+      operationId: configuration_settings_retrieve
       parameters:
       - in: path
         name: id
@@ -330,10 +402,14 @@ paths:
       - cookieSession: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBusinessTemplate'
+          description: ''
   /api/v1/configuration/versions/:
     get:
-      operationId: configuration_versions_retrieve
+      operationId: configuration_versions_list
       tags:
       - configuration
       security:
@@ -343,7 +419,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ConfigurationVersion'
+                $ref: '#/components/schemas/PaginatedConfigurationVersion'
           description: ''
     post:
       operationId: configuration_versions_create
@@ -358,7 +434,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -380,10 +456,47 @@ paths:
       - cookieSession: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationVersion'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: ''
+  /api/v1/configuration/versions/{id}/validate/:
+    post:
+      operationId: configuration_versions_validate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - configuration
+      security:
+      - cookieSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationVersion'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: ''
   /api/v1/documents/:
     get:
-      operationId: documents_retrieve
+      operationId: documents_list
       tags:
       - documents
       security:
@@ -393,7 +506,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Document'
+                $ref: '#/components/schemas/PaginatedDocument'
           description: ''
     post:
       operationId: documents_create
@@ -408,7 +521,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -416,7 +529,7 @@ paths:
           description: ''
   /api/v1/documents/{id}/:
     get:
-      operationId: documents_retrieve_2
+      operationId: documents_retrieve
       parameters:
       - in: path
         name: id
@@ -462,7 +575,7 @@ paths:
           description: ''
   /api/v1/documents/links/:
     get:
-      operationId: documents_links_retrieve
+      operationId: documents_links_list
       tags:
       - documents
       security:
@@ -472,7 +585,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DocumentLink'
+                $ref: '#/components/schemas/PaginatedDocumentLink'
           description: ''
     post:
       operationId: documents_links_create
@@ -487,7 +600,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -495,7 +608,7 @@ paths:
           description: ''
   /api/v1/documents/versions/:
     get:
-      operationId: documents_versions_retrieve
+      operationId: documents_versions_list
       tags:
       - documents
       security:
@@ -505,7 +618,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DocumentVersion'
+                $ref: '#/components/schemas/PaginatedDocumentVersion'
           description: ''
     post:
       operationId: documents_versions_create
@@ -520,7 +633,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -528,7 +641,7 @@ paths:
           description: ''
   /api/v1/finance/account-mappings/:
     get:
-      operationId: finance_account_mappings_retrieve
+      operationId: finance_account_mappings_list
       tags:
       - finance
       security:
@@ -538,7 +651,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AccountMapping'
+                $ref: '#/components/schemas/PaginatedAccountMapping'
           description: ''
     post:
       operationId: finance_account_mappings_create
@@ -553,7 +666,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -561,7 +674,7 @@ paths:
           description: ''
   /api/v1/finance/accounts/:
     get:
-      operationId: finance_accounts_retrieve
+      operationId: finance_accounts_list
       tags:
       - finance
       security:
@@ -571,7 +684,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Account'
+                $ref: '#/components/schemas/PaginatedAccount'
           description: ''
     post:
       operationId: finance_accounts_create
@@ -586,7 +699,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -594,7 +707,7 @@ paths:
           description: ''
   /api/v1/finance/bill-matches/:
     get:
-      operationId: finance_bill_matches_retrieve
+      operationId: finance_bill_matches_list
       tags:
       - finance
       security:
@@ -604,7 +717,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/BillMatch'
+                $ref: '#/components/schemas/PaginatedBillMatch'
           description: ''
     post:
       operationId: finance_bill_matches_create
@@ -619,7 +732,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -627,7 +740,7 @@ paths:
           description: ''
   /api/v1/finance/credit-note-items/:
     get:
-      operationId: finance_credit_note_items_retrieve
+      operationId: finance_credit_note_items_list
       tags:
       - finance
       security:
@@ -637,7 +750,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CreditNoteItem'
+                $ref: '#/components/schemas/PaginatedCreditNoteItem'
           description: ''
     post:
       operationId: finance_credit_note_items_create
@@ -652,7 +765,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -660,7 +773,7 @@ paths:
           description: ''
   /api/v1/finance/credit-notes/:
     get:
-      operationId: finance_credit_notes_retrieve
+      operationId: finance_credit_notes_list
       tags:
       - finance
       security:
@@ -670,7 +783,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CreditNote'
+                $ref: '#/components/schemas/PaginatedCreditNote'
           description: ''
     post:
       operationId: finance_credit_notes_create
@@ -685,7 +798,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -693,7 +806,7 @@ paths:
           description: ''
   /api/v1/finance/document-charges/:
     get:
-      operationId: finance_document_charges_retrieve
+      operationId: finance_document_charges_list
       tags:
       - finance
       security:
@@ -703,7 +816,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DocumentCharge'
+                $ref: '#/components/schemas/PaginatedDocumentCharge'
           description: ''
     post:
       operationId: finance_document_charges_create
@@ -718,7 +831,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -726,7 +839,7 @@ paths:
           description: ''
   /api/v1/finance/fiscal-periods/:
     get:
-      operationId: finance_fiscal_periods_retrieve
+      operationId: finance_fiscal_periods_list
       tags:
       - finance
       security:
@@ -736,7 +849,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FiscalPeriod'
+                $ref: '#/components/schemas/PaginatedFiscalPeriod'
           description: ''
     post:
       operationId: finance_fiscal_periods_create
@@ -751,7 +864,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -759,7 +872,7 @@ paths:
           description: ''
   /api/v1/finance/fiscal-years/:
     get:
-      operationId: finance_fiscal_years_retrieve
+      operationId: finance_fiscal_years_list
       tags:
       - finance
       security:
@@ -769,7 +882,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FiscalYear'
+                $ref: '#/components/schemas/PaginatedFiscalYear'
           description: ''
     post:
       operationId: finance_fiscal_years_create
@@ -784,7 +897,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -792,7 +905,7 @@ paths:
           description: ''
   /api/v1/finance/invoice-items/:
     get:
-      operationId: finance_invoice_items_retrieve
+      operationId: finance_invoice_items_list
       tags:
       - finance
       security:
@@ -802,7 +915,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InvoiceItem'
+                $ref: '#/components/schemas/PaginatedInvoiceItem'
           description: ''
     post:
       operationId: finance_invoice_items_create
@@ -817,7 +930,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -825,7 +938,7 @@ paths:
           description: ''
   /api/v1/finance/invoices/:
     get:
-      operationId: finance_invoices_retrieve
+      operationId: finance_invoices_list
       tags:
       - finance
       security:
@@ -835,7 +948,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Invoice'
+                $ref: '#/components/schemas/PaginatedInvoice'
           description: ''
     post:
       operationId: finance_invoices_create
@@ -850,7 +963,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -858,7 +971,7 @@ paths:
           description: ''
   /api/v1/finance/invoices/{id}/:
     get:
-      operationId: finance_invoices_retrieve_2
+      operationId: finance_invoices_retrieve
       parameters:
       - in: path
         name: id
@@ -917,11 +1030,15 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
-          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: ''
   /api/v1/finance/journal-entries/:
     get:
-      operationId: finance_journal_entries_retrieve
+      operationId: finance_journal_entries_list
       tags:
       - finance
       security:
@@ -931,11 +1048,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/JournalEntry'
+                $ref: '#/components/schemas/PaginatedJournalEntry'
           description: ''
   /api/v1/finance/open-item-adjustments/:
     get:
-      operationId: finance_open_item_adjustments_retrieve
+      operationId: finance_open_item_adjustments_list
       tags:
       - finance
       security:
@@ -945,11 +1062,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OpenItemAdjustment'
+                $ref: '#/components/schemas/PaginatedOpenItemAdjustment'
           description: ''
   /api/v1/finance/open-items/:
     get:
-      operationId: finance_open_items_retrieve
+      operationId: finance_open_items_list
       tags:
       - finance
       security:
@@ -959,11 +1076,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OpenItem'
+                $ref: '#/components/schemas/PaginatedOpenItem'
           description: ''
   /api/v1/finance/payment-allocations/:
     get:
-      operationId: finance_payment_allocations_retrieve
+      operationId: finance_payment_allocations_list
       tags:
       - finance
       security:
@@ -973,21 +1090,37 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaymentAllocation'
+                $ref: '#/components/schemas/PaginatedPaymentAllocation'
           description: ''
   /api/v1/finance/payment-allocations/allocate/:
     post:
       operationId: finance_payment_allocations_allocate_create
       tags:
       - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocatePayment'
+        required: true
       security:
       - cookieSession: []
       responses:
-        '200':
-          description: No response body
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentAllocation'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: ''
   /api/v1/finance/payments/:
     get:
-      operationId: finance_payments_retrieve
+      operationId: finance_payments_list
       tags:
       - finance
       security:
@@ -997,7 +1130,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Payment'
+                $ref: '#/components/schemas/PaginatedPayment'
           description: ''
     post:
       operationId: finance_payments_create
@@ -1012,7 +1145,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1020,7 +1153,7 @@ paths:
           description: ''
   /api/v1/finance/purchase-debit-note-items/:
     get:
-      operationId: finance_purchase_debit_note_items_retrieve
+      operationId: finance_purchase_debit_note_items_list
       tags:
       - finance
       security:
@@ -1030,7 +1163,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PurchaseDebitNoteItem'
+                $ref: '#/components/schemas/PaginatedPurchaseDebitNoteItem'
           description: ''
     post:
       operationId: finance_purchase_debit_note_items_create
@@ -1045,7 +1178,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1053,7 +1186,7 @@ paths:
           description: ''
   /api/v1/finance/purchase-debit-notes/:
     get:
-      operationId: finance_purchase_debit_notes_retrieve
+      operationId: finance_purchase_debit_notes_list
       tags:
       - finance
       security:
@@ -1063,7 +1196,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PurchaseDebitNote'
+                $ref: '#/components/schemas/PaginatedPurchaseDebitNote'
           description: ''
     post:
       operationId: finance_purchase_debit_notes_create
@@ -1078,7 +1211,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1087,13 +1220,29 @@ paths:
   /api/v1/finance/reports/aging/:
     get:
       operationId: finance_reports_aging_retrieve
+      parameters:
+      - in: query
+        name: as_of
+        schema:
+          type: string
+      - in: query
+        name: direction
+        schema:
+          type: string
+          enum:
+          - AP
+          - AR
       tags:
       - finance
       security:
       - cookieSession: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgingReportResponse'
+          description: ''
   /api/v1/finance/reports/trial-balance/:
     get:
       operationId: finance_reports_trial_balance_retrieve
@@ -1103,10 +1252,14 @@ paths:
       - cookieSession: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrialBalanceResponse'
+          description: ''
   /api/v1/finance/supplier-bill-items/:
     get:
-      operationId: finance_supplier_bill_items_retrieve
+      operationId: finance_supplier_bill_items_list
       tags:
       - finance
       security:
@@ -1116,7 +1269,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SupplierBillItem'
+                $ref: '#/components/schemas/PaginatedSupplierBillItem'
           description: ''
     post:
       operationId: finance_supplier_bill_items_create
@@ -1131,7 +1284,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1139,7 +1292,7 @@ paths:
           description: ''
   /api/v1/finance/supplier-bills/:
     get:
-      operationId: finance_supplier_bills_retrieve
+      operationId: finance_supplier_bills_list
       tags:
       - finance
       security:
@@ -1149,7 +1302,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SupplierBill'
+                $ref: '#/components/schemas/PaginatedSupplierBill'
           description: ''
     post:
       operationId: finance_supplier_bills_create
@@ -1164,7 +1317,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1172,7 +1325,7 @@ paths:
           description: ''
   /api/v1/finance/supplier-bills/{id}/:
     get:
-      operationId: finance_supplier_bills_retrieve_2
+      operationId: finance_supplier_bills_retrieve
       parameters:
       - in: path
         name: id
@@ -1232,7 +1385,7 @@ paths:
           description: ''
   /api/v1/integrations/export-jobs/:
     get:
-      operationId: integrations_export_jobs_retrieve
+      operationId: integrations_export_jobs_list
       tags:
       - integrations
       security:
@@ -1242,7 +1395,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ExportJob'
+                $ref: '#/components/schemas/PaginatedExportJob'
           description: ''
     post:
       operationId: integrations_export_jobs_create
@@ -1257,7 +1410,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1265,7 +1418,7 @@ paths:
           description: ''
   /api/v1/integrations/import-mappings/:
     get:
-      operationId: integrations_import_mappings_retrieve
+      operationId: integrations_import_mappings_list
       tags:
       - integrations
       security:
@@ -1275,7 +1428,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ImportMapping'
+                $ref: '#/components/schemas/PaginatedImportMapping'
           description: ''
     post:
       operationId: integrations_import_mappings_create
@@ -1290,7 +1443,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1298,7 +1451,7 @@ paths:
           description: ''
   /api/v1/integrations/import-rows/:
     get:
-      operationId: integrations_import_rows_retrieve
+      operationId: integrations_import_rows_list
       tags:
       - integrations
       security:
@@ -1308,11 +1461,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ImportRow'
+                $ref: '#/components/schemas/PaginatedImportRow'
           description: ''
   /api/v1/inventory/adjustment-items/:
     get:
-      operationId: inventory_adjustment_items_retrieve
+      operationId: inventory_adjustment_items_list
       tags:
       - inventory
       security:
@@ -1322,7 +1475,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/StockAdjustmentItem'
+                $ref: '#/components/schemas/PaginatedStockAdjustmentItem'
           description: ''
     post:
       operationId: inventory_adjustment_items_create
@@ -1337,7 +1490,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1345,7 +1498,7 @@ paths:
           description: ''
   /api/v1/inventory/adjustments/:
     get:
-      operationId: inventory_adjustments_retrieve
+      operationId: inventory_adjustments_list
       tags:
       - inventory
       security:
@@ -1355,7 +1508,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/StockAdjustment'
+                $ref: '#/components/schemas/PaginatedStockAdjustment'
           description: ''
     post:
       operationId: inventory_adjustments_create
@@ -1370,7 +1523,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1378,7 +1531,7 @@ paths:
           description: ''
   /api/v1/inventory/adjustments/{id}/:
     get:
-      operationId: inventory_adjustments_retrieve_2
+      operationId: inventory_adjustments_retrieve
       parameters:
       - in: path
         name: id
@@ -1424,7 +1577,7 @@ paths:
           description: ''
   /api/v1/inventory/balances/:
     get:
-      operationId: inventory_balances_retrieve
+      operationId: inventory_balances_list
       tags:
       - inventory
       security:
@@ -1434,11 +1587,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/StockBalance'
+                $ref: '#/components/schemas/PaginatedStockBalance'
           description: ''
   /api/v1/inventory/count-items/:
     get:
-      operationId: inventory_count_items_retrieve
+      operationId: inventory_count_items_list
       tags:
       - inventory
       security:
@@ -1448,7 +1601,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/StockCountItem'
+                $ref: '#/components/schemas/PaginatedStockCountItem'
           description: ''
     post:
       operationId: inventory_count_items_create
@@ -1463,7 +1616,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1471,7 +1624,7 @@ paths:
           description: ''
   /api/v1/inventory/counts/:
     get:
-      operationId: inventory_counts_retrieve
+      operationId: inventory_counts_list
       tags:
       - inventory
       security:
@@ -1481,7 +1634,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/StockCount'
+                $ref: '#/components/schemas/PaginatedStockCount'
           description: ''
     post:
       operationId: inventory_counts_create
@@ -1496,7 +1649,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1504,7 +1657,7 @@ paths:
           description: ''
   /api/v1/inventory/counts/{id}/:
     get:
-      operationId: inventory_counts_retrieve_2
+      operationId: inventory_counts_retrieve
       parameters:
       - in: path
         name: id
@@ -1550,7 +1703,7 @@ paths:
           description: ''
   /api/v1/inventory/movements/:
     get:
-      operationId: inventory_movements_retrieve
+      operationId: inventory_movements_list
       tags:
       - inventory
       security:
@@ -1560,11 +1713,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/StockMovement'
+                $ref: '#/components/schemas/PaginatedStockMovement'
           description: ''
   /api/v1/inventory/transfer-items/:
     get:
-      operationId: inventory_transfer_items_retrieve
+      operationId: inventory_transfer_items_list
       tags:
       - inventory
       security:
@@ -1574,7 +1727,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/StockTransferItem'
+                $ref: '#/components/schemas/PaginatedStockTransferItem'
           description: ''
     post:
       operationId: inventory_transfer_items_create
@@ -1589,7 +1742,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1597,7 +1750,7 @@ paths:
           description: ''
   /api/v1/inventory/transfers/:
     get:
-      operationId: inventory_transfers_retrieve
+      operationId: inventory_transfers_list
       tags:
       - inventory
       security:
@@ -1607,7 +1760,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/StockTransfer'
+                $ref: '#/components/schemas/PaginatedStockTransfer'
           description: ''
     post:
       operationId: inventory_transfers_create
@@ -1622,7 +1775,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1630,7 +1783,7 @@ paths:
           description: ''
   /api/v1/inventory/transfers/{id}/:
     get:
-      operationId: inventory_transfers_retrieve_2
+      operationId: inventory_transfers_retrieve
       parameters:
       - in: path
         name: id
@@ -1676,7 +1829,7 @@ paths:
           description: ''
   /api/v1/masters/categories/:
     get:
-      operationId: masters_categories_retrieve
+      operationId: masters_categories_list
       tags:
       - masters
       security:
@@ -1686,7 +1839,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ProductCategory'
+                $ref: '#/components/schemas/PaginatedProductCategory'
           description: ''
     post:
       operationId: masters_categories_create
@@ -1701,7 +1854,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1709,7 +1862,7 @@ paths:
           description: ''
   /api/v1/masters/customer-addresses/:
     get:
-      operationId: masters_customer_addresses_retrieve
+      operationId: masters_customer_addresses_list
       tags:
       - masters
       security:
@@ -1719,7 +1872,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CustomerAddress'
+                $ref: '#/components/schemas/PaginatedCustomerAddress'
           description: ''
     post:
       operationId: masters_customer_addresses_create
@@ -1734,7 +1887,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1742,7 +1895,7 @@ paths:
           description: ''
   /api/v1/masters/customer-contacts/:
     get:
-      operationId: masters_customer_contacts_retrieve
+      operationId: masters_customer_contacts_list
       tags:
       - masters
       security:
@@ -1752,7 +1905,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CustomerContact'
+                $ref: '#/components/schemas/PaginatedCustomerContact'
           description: ''
     post:
       operationId: masters_customer_contacts_create
@@ -1767,7 +1920,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1775,7 +1928,7 @@ paths:
           description: ''
   /api/v1/masters/customers/:
     get:
-      operationId: masters_customers_retrieve
+      operationId: masters_customers_list
       tags:
       - masters
       security:
@@ -1785,7 +1938,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Customer'
+                $ref: '#/components/schemas/PaginatedCustomer'
           description: ''
     post:
       operationId: masters_customers_create
@@ -1800,7 +1953,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1808,7 +1961,7 @@ paths:
           description: ''
   /api/v1/masters/customers/{id}/:
     get:
-      operationId: masters_customers_retrieve_2
+      operationId: masters_customers_retrieve
       parameters:
       - in: path
         name: id
@@ -1854,7 +2007,7 @@ paths:
           description: ''
   /api/v1/masters/import-batches/:
     get:
-      operationId: masters_import_batches_retrieve
+      operationId: masters_import_batches_list
       tags:
       - masters
       security:
@@ -1864,21 +2017,31 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ImportBatch'
+                $ref: '#/components/schemas/PaginatedImportBatch'
           description: ''
   /api/v1/masters/import-batches/preview-csv/:
     post:
       operationId: masters_import_batches_preview_csv_create
       tags:
       - masters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CsvPreview'
+        required: true
       security:
       - cookieSession: []
       responses:
-        '200':
-          description: No response body
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsvPreviewResponse'
+          description: ''
   /api/v1/masters/price-list-items/:
     get:
-      operationId: masters_price_list_items_retrieve
+      operationId: masters_price_list_items_list
       tags:
       - masters
       security:
@@ -1888,7 +2051,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PriceListItem'
+                $ref: '#/components/schemas/PaginatedPriceListItem'
           description: ''
     post:
       operationId: masters_price_list_items_create
@@ -1903,7 +2066,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1911,7 +2074,7 @@ paths:
           description: ''
   /api/v1/masters/price-lists/:
     get:
-      operationId: masters_price_lists_retrieve
+      operationId: masters_price_lists_list
       tags:
       - masters
       security:
@@ -1921,7 +2084,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PriceList'
+                $ref: '#/components/schemas/PaginatedPriceList'
           description: ''
     post:
       operationId: masters_price_lists_create
@@ -1936,7 +2099,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1944,7 +2107,7 @@ paths:
           description: ''
   /api/v1/masters/products/:
     get:
-      operationId: masters_products_retrieve
+      operationId: masters_products_list
       tags:
       - masters
       security:
@@ -1954,7 +2117,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Product'
+                $ref: '#/components/schemas/PaginatedProduct'
           description: ''
     post:
       operationId: masters_products_create
@@ -1969,7 +2132,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -1977,7 +2140,7 @@ paths:
           description: ''
   /api/v1/masters/products/{id}/:
     get:
-      operationId: masters_products_retrieve_2
+      operationId: masters_products_retrieve
       parameters:
       - in: path
         name: id
@@ -2023,7 +2186,7 @@ paths:
           description: ''
   /api/v1/masters/supplier-addresses/:
     get:
-      operationId: masters_supplier_addresses_retrieve
+      operationId: masters_supplier_addresses_list
       tags:
       - masters
       security:
@@ -2033,7 +2196,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SupplierAddress'
+                $ref: '#/components/schemas/PaginatedSupplierAddress'
           description: ''
     post:
       operationId: masters_supplier_addresses_create
@@ -2048,7 +2211,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2056,7 +2219,7 @@ paths:
           description: ''
   /api/v1/masters/supplier-contacts/:
     get:
-      operationId: masters_supplier_contacts_retrieve
+      operationId: masters_supplier_contacts_list
       tags:
       - masters
       security:
@@ -2066,7 +2229,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SupplierContact'
+                $ref: '#/components/schemas/PaginatedSupplierContact'
           description: ''
     post:
       operationId: masters_supplier_contacts_create
@@ -2081,7 +2244,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2089,7 +2252,7 @@ paths:
           description: ''
   /api/v1/masters/supplier-products/:
     get:
-      operationId: masters_supplier_products_retrieve
+      operationId: masters_supplier_products_list
       tags:
       - masters
       security:
@@ -2099,7 +2262,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SupplierProduct'
+                $ref: '#/components/schemas/PaginatedSupplierProduct'
           description: ''
     post:
       operationId: masters_supplier_products_create
@@ -2114,7 +2277,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2122,7 +2285,7 @@ paths:
           description: ''
   /api/v1/masters/suppliers/:
     get:
-      operationId: masters_suppliers_retrieve
+      operationId: masters_suppliers_list
       tags:
       - masters
       security:
@@ -2132,7 +2295,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Supplier'
+                $ref: '#/components/schemas/PaginatedSupplier'
           description: ''
     post:
       operationId: masters_suppliers_create
@@ -2147,7 +2310,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2155,7 +2318,7 @@ paths:
           description: ''
   /api/v1/masters/suppliers/{id}/:
     get:
-      operationId: masters_suppliers_retrieve_2
+      operationId: masters_suppliers_retrieve
       parameters:
       - in: path
         name: id
@@ -2201,7 +2364,7 @@ paths:
           description: ''
   /api/v1/masters/uom-conversions/:
     get:
-      operationId: masters_uom_conversions_retrieve
+      operationId: masters_uom_conversions_list
       tags:
       - masters
       security:
@@ -2211,7 +2374,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UomConversion'
+                $ref: '#/components/schemas/PaginatedUomConversion'
           description: ''
     post:
       operationId: masters_uom_conversions_create
@@ -2226,7 +2389,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2234,7 +2397,7 @@ paths:
           description: ''
   /api/v1/masters/uoms/:
     get:
-      operationId: masters_uoms_retrieve
+      operationId: masters_uoms_list
       tags:
       - masters
       security:
@@ -2244,7 +2407,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UnitOfMeasure'
+                $ref: '#/components/schemas/PaginatedUnitOfMeasure'
           description: ''
     post:
       operationId: masters_uoms_create
@@ -2259,7 +2422,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2267,7 +2430,7 @@ paths:
           description: ''
   /api/v1/masters/variants/:
     get:
-      operationId: masters_variants_retrieve
+      operationId: masters_variants_list
       tags:
       - masters
       security:
@@ -2277,7 +2440,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ProductVariant'
+                $ref: '#/components/schemas/PaginatedProductVariant'
           description: ''
     post:
       operationId: masters_variants_create
@@ -2292,7 +2455,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2300,7 +2463,7 @@ paths:
           description: ''
   /api/v1/operations/notification-preferences/:
     get:
-      operationId: operations_notification_preferences_retrieve
+      operationId: operations_notification_preferences_list
       tags:
       - operations
       security:
@@ -2310,7 +2473,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NotificationPreference'
+                $ref: '#/components/schemas/PaginatedNotificationPreference'
           description: ''
     post:
       operationId: operations_notification_preferences_create
@@ -2325,7 +2488,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2333,7 +2496,7 @@ paths:
           description: ''
   /api/v1/operations/notifications/:
     get:
-      operationId: operations_notifications_retrieve
+      operationId: operations_notifications_list
       tags:
       - operations
       security:
@@ -2343,7 +2506,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Notification'
+                $ref: '#/components/schemas/PaginatedNotification'
           description: ''
   /api/v1/operations/notifications/{id}/read/:
     post:
@@ -2361,10 +2524,14 @@ paths:
       - cookieSession: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
   /api/v1/operations/reconciliation-runs/:
     get:
-      operationId: operations_reconciliation_runs_retrieve
+      operationId: operations_reconciliation_runs_list
       tags:
       - operations
       security:
@@ -2374,11 +2541,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReconciliationRun'
+                $ref: '#/components/schemas/PaginatedReconciliationRun'
           description: ''
   /api/v1/operations/security-events/:
     get:
-      operationId: operations_security_events_retrieve
+      operationId: operations_security_events_list
       tags:
       - operations
       security:
@@ -2388,11 +2555,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SecurityEvent'
+                $ref: '#/components/schemas/PaginatedSecurityEvent'
           description: ''
   /api/v1/posting/durable-jobs/:
     get:
-      operationId: posting_durable_jobs_retrieve
+      operationId: posting_durable_jobs_list
       tags:
       - posting
       security:
@@ -2402,11 +2569,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DurableJob'
+                $ref: '#/components/schemas/PaginatedDurableJob'
           description: ''
   /api/v1/posting/idempotency-keys/:
     get:
-      operationId: posting_idempotency_keys_retrieve
+      operationId: posting_idempotency_keys_list
       tags:
       - posting
       security:
@@ -2416,11 +2583,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/IdempotencyKey'
+                $ref: '#/components/schemas/PaginatedIdempotencyKey'
           description: ''
   /api/v1/posting/outbox-events/:
     get:
-      operationId: posting_outbox_events_retrieve
+      operationId: posting_outbox_events_list
       tags:
       - posting
       security:
@@ -2430,7 +2597,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OutboxEvent'
+                $ref: '#/components/schemas/PaginatedOutboxEvent'
           description: ''
   /api/v1/posting/quick-receipt/:
     post:
@@ -2440,8 +2607,12 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
-          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: ''
   /api/v1/posting/quick-sale/:
     post:
       operationId: posting_quick_sale_create
@@ -2450,11 +2621,15 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
-          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: ''
   /api/v1/posting/records/:
     get:
-      operationId: posting_records_retrieve
+      operationId: posting_records_list
       tags:
       - posting
       security:
@@ -2464,11 +2639,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PostingRecord'
+                $ref: '#/components/schemas/PaginatedPostingRecord'
           description: ''
   /api/v1/posting/source-links/:
     get:
-      operationId: posting_source_links_retrieve
+      operationId: posting_source_links_list
       tags:
       - posting
       security:
@@ -2478,11 +2653,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PostingSourceLink'
+                $ref: '#/components/schemas/PaginatedPostingSourceLink'
           description: ''
   /api/v1/procurement/goods-receipt-items/:
     get:
-      operationId: procurement_goods_receipt_items_retrieve
+      operationId: procurement_goods_receipt_items_list
       tags:
       - procurement
       security:
@@ -2492,7 +2667,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GoodsReceiptItem'
+                $ref: '#/components/schemas/PaginatedGoodsReceiptItem'
           description: ''
     post:
       operationId: procurement_goods_receipt_items_create
@@ -2507,7 +2682,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2515,7 +2690,7 @@ paths:
           description: ''
   /api/v1/procurement/goods-receipts/:
     get:
-      operationId: procurement_goods_receipts_retrieve
+      operationId: procurement_goods_receipts_list
       tags:
       - procurement
       security:
@@ -2525,7 +2700,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GoodsReceipt'
+                $ref: '#/components/schemas/PaginatedGoodsReceipt'
           description: ''
     post:
       operationId: procurement_goods_receipts_create
@@ -2540,7 +2715,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2548,7 +2723,7 @@ paths:
           description: ''
   /api/v1/procurement/order-items/:
     get:
-      operationId: procurement_order_items_retrieve
+      operationId: procurement_order_items_list
       tags:
       - procurement
       security:
@@ -2558,7 +2733,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PurchaseOrderItem'
+                $ref: '#/components/schemas/PaginatedPurchaseOrderItem'
           description: ''
     post:
       operationId: procurement_order_items_create
@@ -2573,7 +2748,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2581,7 +2756,7 @@ paths:
           description: ''
   /api/v1/procurement/orders/:
     get:
-      operationId: procurement_orders_retrieve
+      operationId: procurement_orders_list
       tags:
       - procurement
       security:
@@ -2591,7 +2766,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PurchaseOrder'
+                $ref: '#/components/schemas/PaginatedPurchaseOrder'
           description: ''
     post:
       operationId: procurement_orders_create
@@ -2606,7 +2781,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2614,7 +2789,7 @@ paths:
           description: ''
   /api/v1/procurement/orders/{id}/:
     get:
-      operationId: procurement_orders_retrieve_2
+      operationId: procurement_orders_retrieve
       parameters:
       - in: path
         name: id
@@ -2674,10 +2849,26 @@ paths:
       - cookieSession: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: ''
   /api/v1/procurement/requisition-items/:
     get:
-      operationId: procurement_requisition_items_retrieve
+      operationId: procurement_requisition_items_list
       tags:
       - procurement
       security:
@@ -2687,7 +2878,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PurchaseRequisitionItem'
+                $ref: '#/components/schemas/PaginatedPurchaseRequisitionItem'
           description: ''
     post:
       operationId: procurement_requisition_items_create
@@ -2702,7 +2893,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2710,7 +2901,7 @@ paths:
           description: ''
   /api/v1/procurement/requisitions/:
     get:
-      operationId: procurement_requisitions_retrieve
+      operationId: procurement_requisitions_list
       tags:
       - procurement
       security:
@@ -2720,7 +2911,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PurchaseRequisition'
+                $ref: '#/components/schemas/PaginatedPurchaseRequisition'
           description: ''
     post:
       operationId: procurement_requisitions_create
@@ -2735,7 +2926,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2743,7 +2934,7 @@ paths:
           description: ''
   /api/v1/procurement/return-items/:
     get:
-      operationId: procurement_return_items_retrieve
+      operationId: procurement_return_items_list
       tags:
       - procurement
       security:
@@ -2753,7 +2944,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PurchaseReturnItem'
+                $ref: '#/components/schemas/PaginatedPurchaseReturnItem'
           description: ''
     post:
       operationId: procurement_return_items_create
@@ -2768,7 +2959,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2776,7 +2967,7 @@ paths:
           description: ''
   /api/v1/procurement/returns/:
     get:
-      operationId: procurement_returns_retrieve
+      operationId: procurement_returns_list
       tags:
       - procurement
       security:
@@ -2786,7 +2977,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PurchaseReturn'
+                $ref: '#/components/schemas/PaginatedPurchaseReturn'
           description: ''
     post:
       operationId: procurement_returns_create
@@ -2801,7 +2992,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2829,7 +3020,7 @@ paths:
           description: ''
   /api/v1/sales/deliveries/:
     get:
-      operationId: sales_deliveries_retrieve
+      operationId: sales_deliveries_list
       tags:
       - sales
       security:
@@ -2839,7 +3030,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Delivery'
+                $ref: '#/components/schemas/PaginatedDelivery'
           description: ''
     post:
       operationId: sales_deliveries_create
@@ -2854,7 +3045,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2862,7 +3053,7 @@ paths:
           description: ''
   /api/v1/sales/delivery-items/:
     get:
-      operationId: sales_delivery_items_retrieve
+      operationId: sales_delivery_items_list
       tags:
       - sales
       security:
@@ -2872,7 +3063,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DeliveryItem'
+                $ref: '#/components/schemas/PaginatedDeliveryItem'
           description: ''
     post:
       operationId: sales_delivery_items_create
@@ -2887,7 +3078,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2895,7 +3086,7 @@ paths:
           description: ''
   /api/v1/sales/order-items/:
     get:
-      operationId: sales_order_items_retrieve
+      operationId: sales_order_items_list
       tags:
       - sales
       security:
@@ -2905,7 +3096,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SalesOrderItem'
+                $ref: '#/components/schemas/PaginatedSalesOrderItem'
           description: ''
     post:
       operationId: sales_order_items_create
@@ -2920,7 +3111,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2928,7 +3119,7 @@ paths:
           description: ''
   /api/v1/sales/orders/:
     get:
-      operationId: sales_orders_retrieve
+      operationId: sales_orders_list
       tags:
       - sales
       security:
@@ -2938,7 +3129,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SalesOrder'
+                $ref: '#/components/schemas/PaginatedSalesOrder'
           description: ''
     post:
       operationId: sales_orders_create
@@ -2953,7 +3144,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -2961,7 +3152,7 @@ paths:
           description: ''
   /api/v1/sales/orders/{id}/:
     get:
-      operationId: sales_orders_retrieve_2
+      operationId: sales_orders_retrieve
       parameters:
       - in: path
         name: id
@@ -3021,10 +3212,20 @@ paths:
       - cookieSession: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesOrder'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: ''
   /api/v1/sales/quotation-items/:
     get:
-      operationId: sales_quotation_items_retrieve
+      operationId: sales_quotation_items_list
       tags:
       - sales
       security:
@@ -3034,7 +3235,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/QuotationItem'
+                $ref: '#/components/schemas/PaginatedQuotationItem'
           description: ''
     post:
       operationId: sales_quotation_items_create
@@ -3049,7 +3250,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -3057,7 +3258,7 @@ paths:
           description: ''
   /api/v1/sales/quotations/:
     get:
-      operationId: sales_quotations_retrieve
+      operationId: sales_quotations_list
       tags:
       - sales
       security:
@@ -3067,7 +3268,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Quotation'
+                $ref: '#/components/schemas/PaginatedQuotation'
           description: ''
     post:
       operationId: sales_quotations_create
@@ -3082,7 +3283,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -3090,7 +3291,7 @@ paths:
           description: ''
   /api/v1/sales/reservations/:
     get:
-      operationId: sales_reservations_retrieve
+      operationId: sales_reservations_list
       tags:
       - sales
       security:
@@ -3100,11 +3301,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/StockReservation'
+                $ref: '#/components/schemas/PaginatedStockReservation'
           description: ''
   /api/v1/sales/return-items/:
     get:
-      operationId: sales_return_items_retrieve
+      operationId: sales_return_items_list
       tags:
       - sales
       security:
@@ -3114,7 +3315,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SalesReturnItem'
+                $ref: '#/components/schemas/PaginatedSalesReturnItem'
           description: ''
     post:
       operationId: sales_return_items_create
@@ -3129,7 +3330,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -3137,7 +3338,7 @@ paths:
           description: ''
   /api/v1/sales/returns/:
     get:
-      operationId: sales_returns_retrieve
+      operationId: sales_returns_list
       tags:
       - sales
       security:
@@ -3147,7 +3348,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SalesReturn'
+                $ref: '#/components/schemas/PaginatedSalesReturn'
           description: ''
     post:
       operationId: sales_returns_create
@@ -3162,7 +3363,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -3170,7 +3371,7 @@ paths:
           description: ''
   /api/v1/taxation/codes/:
     get:
-      operationId: taxation_codes_retrieve
+      operationId: taxation_codes_list
       tags:
       - taxation
       security:
@@ -3180,7 +3381,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TaxCode'
+                $ref: '#/components/schemas/PaginatedTaxCode'
           description: ''
     post:
       operationId: taxation_codes_create
@@ -3195,7 +3396,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -3203,7 +3404,7 @@ paths:
           description: ''
   /api/v1/taxation/components/:
     get:
-      operationId: taxation_components_retrieve
+      operationId: taxation_components_list
       tags:
       - taxation
       security:
@@ -3213,11 +3414,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DocumentTaxComponent'
+                $ref: '#/components/schemas/PaginatedDocumentTaxComponent'
           description: ''
   /api/v1/taxation/document-sequences/:
     get:
-      operationId: taxation_document_sequences_retrieve
+      operationId: taxation_document_sequences_list
       tags:
       - taxation
       security:
@@ -3227,7 +3428,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DocumentSequence'
+                $ref: '#/components/schemas/PaginatedDocumentSequence'
           description: ''
     post:
       operationId: taxation_document_sequences_create
@@ -3242,7 +3443,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -3250,7 +3451,7 @@ paths:
           description: ''
   /api/v1/taxation/exports/:
     get:
-      operationId: taxation_exports_retrieve
+      operationId: taxation_exports_list
       tags:
       - taxation
       security:
@@ -3260,11 +3461,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TaxReportingExport'
+                $ref: '#/components/schemas/PaginatedTaxReportingExport'
           description: ''
   /api/v1/taxation/external-documents/:
     get:
-      operationId: taxation_external_documents_retrieve
+      operationId: taxation_external_documents_list
       tags:
       - taxation
       security:
@@ -3274,7 +3475,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ExternalTaxDocument'
+                $ref: '#/components/schemas/PaginatedExternalTaxDocument'
           description: ''
   /api/v1/taxation/external-documents/submit/:
     post:
@@ -3284,11 +3485,15 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
-          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: ''
   /api/v1/taxation/rates/:
     get:
-      operationId: taxation_rates_retrieve
+      operationId: taxation_rates_list
       tags:
       - taxation
       security:
@@ -3298,7 +3503,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TaxRate'
+                $ref: '#/components/schemas/PaginatedTaxRate'
           description: ''
     post:
       operationId: taxation_rates_create
@@ -3313,7 +3518,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -3321,7 +3526,7 @@ paths:
           description: ''
   /api/v1/taxation/registrations/:
     get:
-      operationId: taxation_registrations_retrieve
+      operationId: taxation_registrations_list
       tags:
       - taxation
       security:
@@ -3331,7 +3536,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TaxRegistration'
+                $ref: '#/components/schemas/PaginatedTaxRegistration'
           description: ''
     post:
       operationId: taxation_registrations_create
@@ -3346,7 +3551,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -3354,7 +3559,7 @@ paths:
           description: ''
   /api/v1/tenancy/branches/:
     get:
-      operationId: tenancy_branches_retrieve
+      operationId: tenancy_branches_list
       tags:
       - tenancy
       security:
@@ -3364,7 +3569,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Branch'
+                $ref: '#/components/schemas/PaginatedBranch'
           description: ''
     post:
       operationId: tenancy_branches_create
@@ -3379,7 +3584,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -3387,7 +3592,7 @@ paths:
           description: ''
   /api/v1/tenancy/branches/{id}/:
     get:
-      operationId: tenancy_branches_retrieve_2
+      operationId: tenancy_branches_retrieve
       parameters:
       - in: path
         name: id
@@ -3433,7 +3638,7 @@ paths:
           description: ''
   /api/v1/tenancy/invitations/:
     get:
-      operationId: tenancy_invitations_retrieve
+      operationId: tenancy_invitations_list
       tags:
       - tenancy
       security:
@@ -3443,30 +3648,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Invitation'
-          description: ''
-    post:
-      operationId: tenancy_invitations_create
-      tags:
-      - tenancy
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Invitation'
-        required: true
-      security:
-      - cookieSession: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Invitation'
+                $ref: '#/components/schemas/PaginatedInvitation'
           description: ''
   /api/v1/tenancy/memberships/:
     get:
-      operationId: tenancy_memberships_retrieve
+      operationId: tenancy_memberships_list
       tags:
       - tenancy
       security:
@@ -3476,11 +3662,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Membership'
+                $ref: '#/components/schemas/PaginatedMembership'
           description: ''
   /api/v1/tenancy/warehouses/:
     get:
-      operationId: tenancy_warehouses_retrieve
+      operationId: tenancy_warehouses_list
       tags:
       - tenancy
       security:
@@ -3490,7 +3676,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Warehouse'
+                $ref: '#/components/schemas/PaginatedWarehouse'
           description: ''
     post:
       operationId: tenancy_warehouses_create
@@ -3505,7 +3691,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -3513,7 +3699,7 @@ paths:
           description: ''
   /api/v1/tenancy/warehouses/{id}/:
     get:
-      operationId: tenancy_warehouses_retrieve_2
+      operationId: tenancy_warehouses_retrieve
       parameters:
       - in: path
         name: id
@@ -3559,7 +3745,7 @@ paths:
           description: ''
   /api/v1/workflow/approvals/:
     get:
-      operationId: workflow_approvals_retrieve
+      operationId: workflow_approvals_list
       tags:
       - workflow
       security:
@@ -3569,7 +3755,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApprovalRequest'
+                $ref: '#/components/schemas/PaginatedApprovalRequest'
           description: ''
     post:
       operationId: workflow_approvals_create
@@ -3584,7 +3770,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -3602,14 +3788,36 @@ paths:
         required: true
       tags:
       - workflow
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalDecisionInput'
+        required: true
       security:
       - cookieSession: []
       responses:
-        '200':
-          description: No response body
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalDecision'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: ''
   /api/v1/workflow/definitions/:
     get:
-      operationId: workflow_definitions_retrieve
+      operationId: workflow_definitions_list
       tags:
       - workflow
       security:
@@ -3619,7 +3827,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkflowDefinition'
+                $ref: '#/components/schemas/PaginatedWorkflowDefinition'
           description: ''
     post:
       operationId: workflow_definitions_create
@@ -3634,7 +3842,7 @@ paths:
       security:
       - cookieSession: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -3725,6 +3933,122 @@ components:
       description: |-
         * `BILLING` - Billing
         * `SHIPPING` - Shipping
+    AgingBuckets:
+      type: object
+      properties:
+        current:
+          type: string
+        days_1_30:
+          type: string
+        days_31_60:
+          type: string
+        days_61_90:
+          type: string
+        days_90_plus:
+          type: string
+      required:
+      - current
+      - days_1_30
+      - days_31_60
+      - days_61_90
+      - days_90_plus
+    AgingReportResponse:
+      type: object
+      properties:
+        direction:
+          type: string
+        as_of:
+          type: string
+          format: date
+        buckets:
+          $ref: '#/components/schemas/AgingBuckets'
+        total_outstanding:
+          type: string
+      required:
+      - as_of
+      - buckets
+      - direction
+      - total_outstanding
+    AllocatePayment:
+      type: object
+      properties:
+        payment_id:
+          type: string
+          format: uuid
+        open_item_id:
+          type: string
+          format: uuid
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        allocation_date:
+          type: string
+          format: date
+      required:
+      - allocation_date
+      - amount
+      - open_item_id
+      - payment_id
+    ApprovalDecision:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        approval_request:
+          type: string
+          format: uuid
+          readOnly: true
+        decided_by:
+          type: string
+          format: uuid
+          readOnly: true
+        step_no:
+          type: integer
+          readOnly: true
+        action:
+          type: string
+          readOnly: true
+        reason:
+          type: string
+          readOnly: true
+        decided_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - approval_request
+      - decided_at
+      - decided_by
+      - id
+      - reason
+      - step_no
+    ApprovalDecisionInput:
+      type: object
+      properties:
+        step_no:
+          type: integer
+          minimum: 1
+        action:
+          $ref: '#/components/schemas/ApprovalDecisionInputActionEnum'
+        reason:
+          type: string
+          default: ''
+          maxLength: 500
+      required:
+      - action
+      - step_no
+    ApprovalDecisionInputActionEnum:
+      enum:
+      - APPROVE
+      - REJECT
+      type: string
+      description: |-
+        * `APPROVE` - APPROVE
+        * `REJECT` - REJECT
     ApprovalRequest:
       type: object
       properties:
@@ -3846,14 +4170,17 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
         billed_net_value:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
         variance_amount:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
       required:
       - billed_net_value
       - goods_receipt_item
@@ -3900,6 +4227,55 @@ components:
       - name
       - updated_at
       - version
+    BusinessTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 80
+        template_version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        name:
+          type: string
+          maxLength: 150
+        industry:
+          type: string
+          maxLength: 80
+        config_schema_version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        template_data: {}
+        status:
+          $ref: '#/components/schemas/TemplateStatusEnum'
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - code
+      - id
+      - industry
+      - name
+      - template_version
+    ConfigVersionStatusEnum:
+      enum:
+      - DRAFT
+      - VALIDATED
+      - ACTIVE
+      - RETIRED
+      type: string
+      description: |-
+        * `DRAFT` - Draft
+        * `VALIDATED` - Validated
+        * `ACTIVE` - Active
+        * `RETIRED` - Retired
     ConfigurationVersion:
       type: object
       properties:
@@ -3921,12 +4297,12 @@ components:
           nullable: true
         status:
           allOf:
-          - $ref: '#/components/schemas/ConfigurationVersionStatusEnum'
+          - $ref: '#/components/schemas/ConfigVersionStatusEnum'
           readOnly: true
         config: {}
         checksum:
           type: string
-          maxLength: 64
+          readOnly: true
         activated_at:
           type: string
           format: date-time
@@ -3953,18 +4329,6 @@ components:
       - number
       - status
       - version
-    ConfigurationVersionStatusEnum:
-      enum:
-      - DRAFT
-      - VALIDATED
-      - ACTIVE
-      - RETIRED
-      type: string
-      description: |-
-        * `DRAFT` - Draft
-        * `VALIDATED` - Validated
-        * `ACTIVE` - Active
-        * `RETIRED` - Retired
     CreditNote:
       type: object
       properties:
@@ -4062,10 +4426,12 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
         gross_amount:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
       required:
       - credit_note
       - gross_amount
@@ -4074,6 +4440,51 @@ components:
       - line_no
       - net_amount
       - tax_amount
+    CsrfTokenResponse:
+      type: object
+      properties:
+        csrf_token:
+          type: string
+      required:
+      - csrf_token
+    CsvPreview:
+      type: object
+      properties:
+        entity_kind:
+          type: string
+          maxLength: 24
+        file_name:
+          type: string
+          maxLength: 200
+        required_columns:
+          type: array
+          items:
+            type: string
+            maxLength: 60
+        csv_content:
+          type: string
+          maxLength: 2097152
+      required:
+      - csv_content
+      - entity_kind
+      - file_name
+      - required_columns
+    CsvPreviewResponse:
+      type: object
+      properties:
+        batch:
+          $ref: '#/components/schemas/ImportBatch'
+        valid_row_count:
+          type: integer
+        errors:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - batch
+      - errors
+      - valid_row_count
     CustomFieldDefinition:
       type: object
       properties:
@@ -4412,11 +4823,13 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
         allocation_snapshot: {}
       required:
       - amount
       - charge_code
       - id
+      - tax_amount
     DocumentLink:
       type: object
       properties:
@@ -4771,7 +5184,7 @@ components:
           nullable: true
         status:
           allOf:
-          - $ref: '#/components/schemas/ExternalTaxDocumentStatusEnum'
+          - $ref: '#/components/schemas/ExternalTaxStatusEnum'
           readOnly: true
         registered_at:
           type: string
@@ -4801,7 +5214,7 @@ components:
       - source_type
       - status
       - tax_registration
-    ExternalTaxDocumentStatusEnum:
+    ExternalTaxStatusEnum:
       enum:
       - PENDING
       - SUBMITTED
@@ -4856,7 +5269,7 @@ components:
           format: date
         status:
           allOf:
-          - $ref: '#/components/schemas/StatusA27Enum'
+          - $ref: '#/components/schemas/FiscalPeriodStatusEnum'
           readOnly: true
         closed_at:
           type: string
@@ -4871,6 +5284,18 @@ components:
       - period_name
       - start_date
       - status
+    FiscalPeriodStatusEnum:
+      enum:
+      - OPEN
+      - CLOSING
+      - CLOSED
+      - LOCKED
+      type: string
+      description: |-
+        * `OPEN` - Open
+        * `CLOSING` - Closing
+        * `CLOSED` - Closed
+        * `LOCKED` - Locked
     FiscalYear:
       type: object
       properties:
@@ -4888,7 +5313,7 @@ components:
           type: string
           format: date
         status:
-          $ref: '#/components/schemas/StatusA27Enum'
+          $ref: '#/components/schemas/FiscalPeriodStatusEnum'
       required:
       - end_date
       - id
@@ -5004,7 +5429,7 @@ components:
           readOnly: true
         state:
           allOf:
-          - $ref: '#/components/schemas/StateEnum'
+          - $ref: '#/components/schemas/IdempotencyStateEnum'
           readOnly: true
         response_status:
           type: integer
@@ -5029,6 +5454,16 @@ components:
       - response_reference
       - response_status
       - state
+    IdempotencyStateEnum:
+      enum:
+      - STARTED
+      - COMPLETED
+      - FAILED
+      type: string
+      description: |-
+        * `STARTED` - Started
+        * `COMPLETED` - Completed
+        * `FAILED` - Failed
     ImportBatch:
       type: object
       properties:
@@ -5145,17 +5580,14 @@ components:
           format: uuid
           readOnly: true
         email:
+          type: string
+          format: email
+          readOnly: true
           nullable: true
-          oneOf:
-          - type: string
-            format: email
-            maxLength: 254
-          - type: string
-            maxLength: 0
         staff_username:
           type: string
+          readOnly: true
           nullable: true
-          maxLength: 80
         invited_by:
           type: string
           format: uuid
@@ -5163,6 +5595,7 @@ components:
         expires_at:
           type: string
           format: date-time
+          readOnly: true
         consumed_at:
           type: string
           format: date-time
@@ -5179,9 +5612,11 @@ components:
       required:
       - consumed_at
       - created_at
+      - email
       - expires_at
       - id
       - invited_by
+      - staff_username
       - status
     InvitationStatusEnum:
       enum:
@@ -5342,6 +5777,7 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          readOnly: true
         unit_price:
           type: string
           format: decimal
@@ -5354,20 +5790,26 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
         tax_amount:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
         line_total:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
       required:
       - base_qty
       - id
       - invoice
       - line_no
+      - line_total
       - quantity
+      - tax_amount
+      - taxable_amount
       - unit_price
       - uom
       - variant
@@ -5418,7 +5860,7 @@ components:
           readOnly: true
         status:
           allOf:
-          - $ref: '#/components/schemas/JournalEntryStatusEnum'
+          - $ref: '#/components/schemas/JournalStatusEnum'
           readOnly: true
         reversal_of:
           type: string
@@ -5437,7 +5879,7 @@ components:
       - posting_id
       - reversal_of
       - status
-    JournalEntryStatusEnum:
+    JournalStatusEnum:
       enum:
       - DRAFT
       - POSTED
@@ -5445,6 +5887,72 @@ components:
       description: |-
         * `DRAFT` - Draft
         * `POSTED` - Posted
+    Login:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        organization_slug:
+          type: string
+          pattern: ^[-a-zA-Z0-9_]+$
+        staff_username:
+          type: string
+          maxLength: 80
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - password
+    LoginResponse:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        active_organization_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - active_organization_id
+      - display_name
+      - user_id
+    LogoutResponse:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+      - status
+    MeResponse:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        email:
+          type: string
+          format: email
+          nullable: true
+        active_organization_id:
+          type: string
+          format: uuid
+          nullable: true
+        active_organization_slug:
+          type: string
+          nullable: true
+          pattern: ^[-a-zA-Z0-9_]+$
+      required:
+      - active_organization_id
+      - active_organization_slug
+      - display_name
+      - email
+      - user_id
     Membership:
       type: object
       properties:
@@ -5496,6 +6004,29 @@ components:
         * `ACTIVE` - Active
         * `SUSPENDED` - Suspended
         * `REVOKED` - Revoked
+    ModuleRegistry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 80
+        name:
+          type: string
+          maxLength: 120
+        introduced_version:
+          type: string
+          maxLength: 40
+        capabilities: {}
+        is_active:
+          type: boolean
+      required:
+      - code
+      - id
+      - name
     MovementKindEnum:
       enum:
       - OPENING
@@ -5518,6 +6049,34 @@ components:
         * `PURCHASE_RETURN` - Purchase Return
         * `ADJUSTMENT` - Adjustment
         * `VALUE_ADJUST` - Value Adjustment
+    MyOrganizationOption:
+      type: object
+      properties:
+        organization_id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+          pattern: ^[-a-zA-Z0-9_]+$
+        legal_name:
+          type: string
+        membership_id:
+          type: string
+          format: uuid
+      required:
+      - legal_name
+      - membership_id
+      - organization_id
+      - slug
+    MyOrganizationsResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyOrganizationOption'
+      required:
+      - results
     Notification:
       type: object
       properties:
@@ -5835,7 +6394,7 @@ components:
           readOnly: true
         status:
           allOf:
-          - $ref: '#/components/schemas/OutboxEventStatusEnum'
+          - $ref: '#/components/schemas/OutboxStatusEnum'
           readOnly: true
         attempts:
           type: integer
@@ -5855,7 +6414,7 @@ components:
       - published_at
       - schema_version
       - status
-    OutboxEventStatusEnum:
+    OutboxStatusEnum:
       enum:
       - PENDING
       - PUBLISHED
@@ -5865,6 +6424,1752 @@ components:
         * `PENDING` - Pending
         * `PUBLISHED` - Published
         * `FAILED` - Failed
+    PaginatedAccount:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Account'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedAccountMapping:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountMapping'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedApprovalRequest:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApprovalRequest'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedAuditLog:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedBillMatch:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BillMatch'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedBranch:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Branch'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedBusinessTemplate:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BusinessTemplate'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedConfigurationVersion:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConfigurationVersion'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedCreditNote:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreditNote'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedCreditNoteItem:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreditNoteItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedCustomFieldDefinition:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomFieldDefinition'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedCustomer:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Customer'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedCustomerAddress:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerAddress'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedCustomerContact:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerContact'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedDelivery:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Delivery'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedDeliveryItem:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedDocument:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Document'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedDocumentCharge:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentCharge'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedDocumentLink:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentLink'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedDocumentSequence:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentSequence'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedDocumentTaxComponent:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentTaxComponent'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedDocumentVersion:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentVersion'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedDurableJob:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DurableJob'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedExportJob:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportJob'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedExternalTaxDocument:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExternalTaxDocument'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedFiscalPeriod:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FiscalPeriod'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedFiscalYear:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FiscalYear'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedGoodsReceipt:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/GoodsReceipt'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedGoodsReceiptItem:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/GoodsReceiptItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedIdempotencyKey:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/IdempotencyKey'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedImportBatch:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportBatch'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedImportMapping:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportMapping'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedImportRow:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportRow'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedInvitation:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invitation'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedInvoice:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invoice'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedInvoiceItem:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedJournalEntry:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/JournalEntry'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedMembership:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Membership'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedModuleRegistry:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModuleRegistry'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedNotification:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedNotificationPreference:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificationPreference'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedOpenItem:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpenItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedOpenItemAdjustment:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpenItemAdjustment'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedOrganizationModule:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrganizationModule'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedOrganizationSettings:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrganizationSettings'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedOutboxEvent:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OutboxEvent'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedPayment:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedPaymentAllocation:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentAllocation'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedPostingRecord:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostingRecord'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedPostingSourceLink:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostingSourceLink'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedPriceList:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceList'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedPriceListItem:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceListItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedProduct:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedProductCategory:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductCategory'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedProductVariant:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariant'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedPurchaseDebitNote:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseDebitNote'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedPurchaseDebitNoteItem:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseDebitNoteItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedPurchaseOrder:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseOrder'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedPurchaseOrderItem:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseOrderItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedPurchaseRequisition:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseRequisition'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedPurchaseRequisitionItem:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseRequisitionItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedPurchaseReturn:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseReturn'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedPurchaseReturnItem:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseReturnItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedQuotation:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Quotation'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedQuotationItem:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuotationItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedReconciliationRun:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReconciliationRun'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedRole:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedRolePermission:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RolePermission'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedSalesOrder:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalesOrder'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedSalesOrderItem:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalesOrderItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedSalesReturn:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalesReturn'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedSalesReturnItem:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalesReturnItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedSecurityEvent:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SecurityEvent'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedStockAdjustment:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockAdjustment'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedStockAdjustmentItem:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockAdjustmentItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedStockBalance:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockBalance'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedStockCount:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockCount'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedStockCountItem:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockCountItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedStockMovement:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockMovement'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedStockReservation:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockReservation'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedStockTransfer:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockTransfer'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedStockTransferItem:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockTransferItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedSupplier:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Supplier'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedSupplierAddress:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierAddress'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedSupplierBill:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierBill'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedSupplierBillItem:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierBillItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedSupplierContact:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierContact'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedSupplierProduct:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierProduct'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedTaxCode:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxCode'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedTaxRate:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxRate'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedTaxRegistration:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxRegistration'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedTaxReportingExport:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxReportingExport'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedUnitOfMeasure:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/UnitOfMeasure'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedUomConversion:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/UomConversion'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedUserRole:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserRole'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedWarehouse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Warehouse'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
+    PaginatedWorkflowDefinition:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkflowDefinition'
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+      required:
+      - has_more
+      - limit
+      - offset
+      - results
     PatchedBranch:
       type: object
       properties:
@@ -7027,10 +9332,12 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
         gross_amount:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
       required:
       - debit_note
       - gross_amount
@@ -7129,6 +9436,7 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          readOnly: true
         unit_price:
           type: string
           format: decimal
@@ -7141,14 +9449,17 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
         tax_amount:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
         line_total:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
         cancelled_base_qty:
           type: string
           format: decimal
@@ -7160,8 +9471,11 @@ components:
       - destination_warehouse
       - id
       - line_no
+      - line_total
       - purchase_order
       - quantity
+      - tax_amount
+      - taxable_amount
       - unit_price
       - uom
       - variant
@@ -7237,6 +9551,7 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          readOnly: true
         uom_factor:
           type: string
           format: decimal
@@ -7436,6 +9751,7 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          readOnly: true
         unit_price:
           type: string
           format: decimal
@@ -7448,20 +9764,26 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
         tax_amount:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
         line_total:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
       required:
       - base_qty
       - id
       - line_no
+      - line_total
       - quantity
       - quotation
+      - tax_amount
+      - taxable_amount
       - unit_price
       - uom
       - variant
@@ -7641,6 +9963,7 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          readOnly: true
         unit_price:
           type: string
           format: decimal
@@ -7653,14 +9976,17 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
         tax_amount:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
         line_total:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
         cancelled_base_qty:
           type: string
           format: decimal
@@ -7672,8 +9998,11 @@ components:
       - fulfillment_warehouse
       - id
       - line_no
+      - line_total
       - quantity
       - sales_order
+      - tax_amount
+      - taxable_amount
       - unit_price
       - uom
       - variant
@@ -7815,28 +10144,6 @@ components:
       - metadata
       - occurred_at
       - risk_level
-    StateEnum:
-      enum:
-      - STARTED
-      - COMPLETED
-      - FAILED
-      type: string
-      description: |-
-        * `STARTED` - Started
-        * `COMPLETED` - Completed
-        * `FAILED` - Failed
-    StatusA27Enum:
-      enum:
-      - OPEN
-      - CLOSING
-      - CLOSED
-      - LOCKED
-      type: string
-      description: |-
-        * `OPEN` - Open
-        * `CLOSING` - Closing
-        * `CLOSED` - Closed
-        * `LOCKED` - Locked
     StockAdjustment:
       type: object
       properties:
@@ -8511,6 +10818,7 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,14}(?:\.\d{0,6})?$
+          readOnly: true
         unit_price:
           type: string
           format: decimal
@@ -8523,20 +10831,26 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
         tax_amount:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
         line_total:
           type: string
           format: decimal
           pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
       required:
       - base_qty
       - id
       - line_no
+      - line_total
       - quantity
       - supplier_bill
+      - tax_amount
+      - taxable_amount
       - unit_price
       - uom
       - variant
@@ -8610,6 +10924,22 @@ components:
       - purchase_uom
       - supplier
       - variant
+    SwitchOrganization:
+      type: object
+      properties:
+        organization_id:
+          type: string
+          format: uuid
+      required:
+      - organization_id
+    SwitchOrganizationResponse:
+      type: object
+      properties:
+        active_organization_id:
+          type: string
+          format: uuid
+      required:
+      - active_organization_id
     TaxCode:
       type: object
       properties:
@@ -8750,6 +11080,54 @@ components:
       - status
       - tax_registration
       - to_date
+    TemplateStatusEnum:
+      enum:
+      - DRAFT
+      - PUBLISHED
+      type: string
+      description: |-
+        * `DRAFT` - Draft
+        * `PUBLISHED` - Published
+    TrialBalanceResponse:
+      type: object
+      properties:
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrialBalanceRow'
+        total_debit:
+          type: string
+        total_credit:
+          type: string
+        balanced:
+          type: boolean
+      required:
+      - accounts
+      - balanced
+      - total_credit
+      - total_debit
+    TrialBalanceRow:
+      type: object
+      properties:
+        account_code:
+          type: string
+        account_name:
+          type: string
+        account_type:
+          type: string
+        debit:
+          type: string
+        credit:
+          type: string
+        net:
+          type: string
+      required:
+      - account_code
+      - account_name
+      - account_type
+      - credit
+      - debit
+      - net
     UnitOfMeasure:
       type: object
       properties:
