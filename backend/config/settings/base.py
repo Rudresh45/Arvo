@@ -84,6 +84,13 @@ CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_FAILURE_VIEW = "common.api.errors.csrf_failure_view"
 SESSION_ENGINE = "django.contrib.sessions.backends.db"
 
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "django_cache",
+    }
+}
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -137,11 +144,12 @@ REST_FRAMEWORK = {
     "DEFAULT_PARSER_CLASSES": [
         "rest_framework.parsers.JSONParser",
     ],
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_SCHEMA_CLASS": "common.api.schema.ArvoAutoSchema",
     "EXCEPTION_HANDLER": "common.api.exception_handler.arvo_exception_handler",
     "DEFAULT_THROTTLE_RATES": {
         "login": "20/min",
     },
+    "NUM_PROXIES": int(os.environ.get("DRF_NUM_PROXIES", "1")),
 }
 
 SPECTACULAR_SETTINGS = {
@@ -150,4 +158,22 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SCHEMA_PATH_PREFIX": r"/api/v1",
+    "ENUM_NAME_OVERRIDES": {
+        "MembershipStatusEnum": "apps.tenancy.models.MembershipStatus.choices",
+        "InvitationStatusEnum": "apps.tenancy.models.InvitationStatus.choices",
+        "ConfigVersionStatusEnum": "apps.configuration.models.ConfigVersionStatus.choices",
+        "TemplateStatusEnum": "apps.configuration.models.TemplateStatus.choices",
+        "ImportBatchStatusEnum": "apps.masters.models.ImportBatchStatus.choices",
+        "StockCountStatusEnum": "apps.inventory.models.StockCountStatus.choices",
+        "StockTransferStatusEnum": "apps.inventory.models.StockTransferStatus.choices",
+        "StockAdjustmentStatusEnum": "apps.inventory.models.StockAdjustmentStatus.choices",
+        "JournalStatusEnum": "apps.finance.models.JournalStatus.choices",
+        "FiscalPeriodStatusEnum": "apps.finance.models.FiscalPeriodStatus.choices",
+        "InvoiceStatusEnum": "apps.finance.models.InvoiceStatus.choices",
+        "OpenItemStatusEnum": "apps.finance.models.OpenItemStatus.choices",
+        "IdempotencyStateEnum": "apps.posting.models.IdempotencyState.choices",
+        "OutboxStatusEnum": "apps.posting.models.OutboxStatus.choices",
+        "DurableJobStatusEnum": "apps.posting.models.DurableJobStatus.choices",
+        "ExternalTaxStatusEnum": "apps.taxation.models.ExternalTaxStatus.choices",
+    },
 }
