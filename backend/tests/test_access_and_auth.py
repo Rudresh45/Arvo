@@ -4,21 +4,26 @@ from uuid import uuid4
 
 import pytest
 from django.db import models
+from django.test import override_settings
 from rest_framework import exceptions
 from rest_framework.test import APIClient, APIRequestFactory, force_authenticate
 
 from apps.access.api import (
-    ACTIVE_ORG_SESSION_KEY,
     INVALID_CREDENTIALS_MSG,
     LoginSerializer,
     LoginView,
     MeView,
+    MyOrganizationsView,
     SwitchOrganizationView,
+    _authenticate_dual_mode,
 )
 from apps.access.models import Role, RolePermission, RoleScopeType, UserRole
 from apps.access.services import GrantSnapshot, has_scoped_permission
 from apps.identity.models import User
+from apps.tenancy.models import OrganizationStatus
+from apps.tenancy.selectors import UserMembershipSummary
 from common.api.errors import PermissionDeniedError
+from common.api.tenant_views import ACTIVE_ORG_SESSION_KEY
 from common.security.authentication import CsrfEnforcingSessionAuthentication
 
 
@@ -62,11 +67,20 @@ def test_has_scoped_permission_matrix() -> None:
     assert not has_scoped_permission(
         [branch_grant], "stock.read", warehouse_id=wh_b, warehouse_branch_id=br_b
     )
+    assert not has_scoped_permission(
+        [branch_grant], "stock.read", branch_id=br_a, warehouse_id=wh_b, warehouse_branch_id=br_b
+    )
 
     wh_grant = GrantSnapshot(
         frozenset({"stock.issue"}), RoleScopeType.WAREHOUSE, True, warehouse_id=wh_a
     )
     assert has_scoped_permission([wh_grant], "stock.issue", warehouse_id=wh_a)
+    assert has_scoped_permission(
+        [wh_grant], "stock.issue", branch_id=br_a, warehouse_id=wh_a, warehouse_branch_id=br_a
+    )
+    assert not has_scoped_permission(
+        [wh_grant], "stock.issue", branch_id=br_b, warehouse_id=wh_a, warehouse_branch_id=br_a
+    )
     assert not has_scoped_permission([wh_grant], "stock.issue", warehouse_id=wh_b)
     assert not has_scoped_permission([wh_grant], "stock.issue", branch_id=br_a)
     assert not has_scoped_permission([], "order.confirm")
@@ -103,6 +117,7 @@ def test_csrf_endpoint_and_consistent_csrf_error_code() -> None:
     assert exc_info.value.status_code == 403
 
 
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
 def test_login_returns_generic_401_and_manages_active_org_session() -> None:
     client = APIClient()
     with patch("apps.access.api._authenticate_dual_mode", return_value=(None, None)):
@@ -203,8 +218,52 @@ def test_switch_organization_denies_without_active_membership_even_for_superuser
     assert hasattr(SwitchOrganizationView, "dispatch")
 
 
-@pytest.mark.parametrize("path", ["/api/v1/auth/me/", "/api/v1/auth/logout/"])
+@pytest.mark.parametrize("path", ["/api/v1/auth/me/", "/api/v1/auth/organizations/", "/api/v1/auth/logout/"])
 def test_auth_endpoints_require_session(path: str) -> None:
     client = APIClient()
-    resp = client.get(path) if path.endswith("/me/") else client.post(path)
+    resp = client.get(path) if path.endswith(("/me/", "/organizations/")) else client.post(path)
     assert resp.status_code in {401, 403}
+
+
+def test_my_organizations_filters_active_orgs_and_auth_pads_timing() -> None:
+    user = User(email_normalized="owner@example.invalid", display_name="Owner", is_active=True)
+    org_a, org_b = uuid4(), uuid4()
+    mem_a, mem_b = uuid4(), uuid4()
+    req = APIRequestFactory().get("/api/v1/auth/organizations/")
+    force_authenticate(req, user=user)
+    with (
+        patch(
+            "apps.access.api.active_memberships_for_user",
+            return_value=[
+                UserMembershipSummary(org_a, "active-org", mem_a, "ACTIVE"),
+                UserMembershipSummary(org_b, "suspended-org", mem_b, "ACTIVE"),
+            ],
+        ),
+        patch("apps.access.api.Organization.objects.filter") as mock_org_filter,
+    ):
+        mock_org_filter.return_value = [
+            MagicMock(id=org_a, slug="active-org", legal_name="Active Org Pvt Ltd", status=OrganizationStatus.ACTIVE)
+        ]
+        resp = MyOrganizationsView.as_view()(req)
+    assert resp.status_code == 200
+    assert resp.data == {
+        "results": [
+            {
+                "organization_id": str(org_a),
+                "slug": "active-org",
+                "legal_name": "Active Org Pvt Ltd",
+                "membership_id": str(mem_a),
+            }
+        ]
+    }
+
+    with (
+        patch("apps.access.api.Organization.objects.filter") as mock_org_qs,
+        patch("apps.access.api.check_password", return_value=False) as mock_check_pw,
+    ):
+        mock_org_qs.return_value.first.return_value = None
+        res_user, res_org = _authenticate_dual_mode(
+            {"organization_slug": "suspended-org", "staff_username": "cashier", "password": "pw"}
+        )
+    assert (res_user, res_org) == (None, None)
+    mock_check_pw.assert_called_once()

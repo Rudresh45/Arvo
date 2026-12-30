@@ -6,11 +6,12 @@ Configurable, multi-tenant Indian building-materials distribution and wholesale 
 
 ## Repository Layout
 
-- `backend/` — Django modular monolith (`config/`, `common/`, `apps/identity/`, `tests/`, `Dockerfile`).
+- `backend/` — Django modular monolith (`config/`, `common/`, `apps/`, `tests/`, `Dockerfile`).
+- `frontend/` — Next.js App Router workspace web application (`src/`, Vitest unit tests).
 - `spikes/m0/` — Disposable M0 PostgreSQL RLS, Decimal posting, golden-fixture, and `M0-008` validators.
 - `docs/` — ADRs, draft requirements, schema phase-order plan, API error catalogue, OpenAPI (not yet live-PG verified), compatibility evidence, and M0 gate checklist.
 - `compose.yaml` — Local PostgreSQL 18 + backend dev stack (bound to `127.0.0.1`).
-- `.github/workflows/ci.yml` — Backend checks, migrations, `ruff`, `pytest`, and spike unit tests.
+- `.github/workflows/ci.yml` — Backend checks, PostgreSQL migrations, `ruff`, `pytest`, frontend lint/typecheck/build, and spike tests.
 
 ## Quick Verification
 
@@ -20,13 +21,16 @@ $env:DJANGO_SETTINGS_MODULE = "config.settings.test"
 uv run ruff check .
 uv run python manage.py check
 uv run python manage.py makemigrations --check --dry-run
+uv run python manage.py spectacular --validate --fail-on-warn
 uv run pytest -q
 ```
 
-Spikes (from `spikes/m0/`):
+Frontend (from `frontend/`):
 ```powershell
-uv run ruff check .
-uv run pytest -v
+npm run lint
+npm run typecheck
+npm run test
+npm run build
 ```
 
-For isolated PostgreSQL 18.7 spike execution (`test_rls_pg.py`, `test_posting_pg.py`), follow [spikes/m0/README.md](spikes/m0/README.md).
+For isolated PostgreSQL 18.7 spike execution (`test_rls_pg.py`, `test_posting_pg.py`), follow [spikes/m0/README.md](spikes/m0/README.md). To initialize permissions for a local org, run `uv run python manage.py seed_rbac --organization-slug <slug>` from `backend/`.

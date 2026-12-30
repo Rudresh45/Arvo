@@ -134,3 +134,35 @@ def test_single_parent_check_constraints_present() -> None:
             )
             found = {row[0] for row in cur.fetchall()}
     assert found == expected
+
+
+def test_platform_audit_immutable_and_bootstrap_policy_scoped() -> None:
+    with psycopg.connect(MIGRATOR_DSN) as conn:
+        _assert_isolated_db(conn)
+        with conn.cursor() as cur:
+            cur.execute("SELECT COUNT(*) FROM memberships")
+            assert cur.fetchone() == (0,)
+            cur.execute(
+                """
+                SELECT r.rolcanlogin, r.rolsuper, r.rolbypassrls, p.prosecdef
+                FROM pg_proc p
+                JOIN pg_roles r ON r.oid = p.proowner
+                WHERE p.proname = 'resolve_user_memberships'
+                """
+            )
+            proc_info = cur.fetchone()
+            assert proc_info is not None and proc_info[3] is True
+            cur.execute("SELECT 1 FROM pg_roles WHERE rolname = 'arvo_fn_owner'")
+            if cur.fetchone() == (1,):
+                assert proc_info[:3] == (False, False, False)
+            event_id = uuid4()
+            cur.execute(
+                """
+                INSERT INTO platform_audit_events (id, action, reason, sanitized_metadata, version, created_at, updated_at, occurred_at, correlation_id)
+                VALUES (%s, 'test.event', '', '{}'::jsonb, 1, now(), now(), now(), %s)
+                """,
+                (event_id, uuid4()),
+            )
+            with pytest.raises(errors.RaiseException, match="immutable_platform_audit_event"), conn.transaction():
+                cur.execute("DELETE FROM platform_audit_events WHERE id = %s", (event_id,))
+        conn.rollback()

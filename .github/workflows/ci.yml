@@ -43,9 +43,29 @@ jobs:
       - run: uv run ruff check .
       - run: uv run python manage.py check
       - run: uv run python manage.py makemigrations --check --dry-run
+      - run: uv run python manage.py spectacular --validate --fail-on-warn
       - run: uv run python manage.py migrate --noinput
-      - run: uv run python -c "import os, psycopg; c = psycopg.connect(os.environ['ARVO_BACKEND_TEST_MIGRATOR_DSN'], autocommit=True); c.execute(\"CREATE ROLE arvo_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD 'ci-only-not-prod-runtime'\"); c.execute('GRANT CONNECT ON DATABASE arvo_backend_test TO arvo_runtime'); c.execute('GRANT USAGE ON SCHEMA public TO arvo_runtime'); c.execute('GRANT SELECT, INSERT ON TABLE branches, warehouses TO arvo_runtime'); c.close()"
+      - run: uv run python -c "import os, psycopg; c = psycopg.connect(os.environ['ARVO_BACKEND_TEST_MIGRATOR_DSN'], autocommit=True); c.execute(\"CREATE ROLE arvo_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD 'ci-only-not-prod-runtime'\"); c.execute('GRANT CONNECT ON DATABASE arvo_backend_test TO arvo_runtime'); c.execute('GRANT USAGE ON SCHEMA public TO arvo_runtime'); c.close()"
+      - run: uv run python manage.py harden_db_roles --runtime-user arvo_runtime
       - run: uv run pytest -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run build
 
   spikes:
     runs-on: ubuntu-latest

@@ -6,10 +6,13 @@ import pytest
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
+import config.settings.base as base_settings
 from config.settings.base import postgres_db_from_env
 
 
 def test_base_security_cookie_middleware_and_logging_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert base_settings.CACHES["default"]["BACKEND"] == "django.core.cache.backends.db.DatabaseCache"
+    assert base_settings.REST_FRAMEWORK["NUM_PROXIES"] >= 1
     assert settings.SESSION_COOKIE_HTTPONLY is True
     assert settings.CSRF_FAILURE_VIEW == "common.api.errors.csrf_failure_view"
     assert settings.X_FRAME_OPTIONS == "DENY"
