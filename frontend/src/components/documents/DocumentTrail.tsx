@@ -8,15 +8,15 @@ export interface TrailStep {
 }
 
 const STEP_CLASSES: Record<TrailState, string> = {
-  done: "border-success/50 bg-success/10 text-success",
-  partial: "border-warning/50 bg-warning/10 text-warning",
-  current: "border-accent bg-accent/10 text-accent font-medium",
-  pending: "border-line bg-surface text-muted",
+  done: "border-success/40 bg-success-soft text-success",
+  partial: "border-warning/40 bg-warning-soft text-warning",
+  current: "border-accent/50 bg-accent-soft text-accent font-medium",
+  pending: "border-line bg-subtle/60 text-muted",
 };
 
 export function DocumentTrail({ steps }: { steps: TrailStep[] }) {
   return (
-    <nav aria-label="Document trail" className="overflow-x-auto">
+    <nav aria-label="Document timeline" className="overflow-x-auto">
       <ol className="flex min-w-max items-center gap-2 py-1">
         {steps.map((step, index) => (
           <li key={`${step.label}-${index}`} className="flex items-center gap-2">
@@ -24,7 +24,7 @@ export function DocumentTrail({ steps }: { steps: TrailStep[] }) {
               <span>{step.label}</span>
               {step.detail ? <span className="tabular-nums opacity-85">({step.detail})</span> : null}
             </span>
-            {index < steps.length - 1 ? <span aria-hidden="true" className="text-muted">–</span> : null}
+            {index < steps.length - 1 ? <span aria-hidden="true" className="text-muted/60">—</span> : null}
           </li>
         ))}
       </ol>

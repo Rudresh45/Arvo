@@ -1,44 +1,53 @@
-// DataTable.tsx - Renders responsive server-paginated tables on desktop and card rows on phones.
+// DataTable.tsx - Renders dense responsive enterprise tables on desktop and cards on mobile.
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
+import { IconChevronLeft, IconChevronRight } from "@/components/ui/Icons";
 
 export interface ColumnDef<T> {
   key: string;
   header: string;
   align?: "left" | "right";
+  widthClass?: string;
   render: (row: T) => ReactNode;
 }
 
 interface DataTableProps<T extends { id: string }> {
   rows: T[];
   columns: ColumnDef<T>[];
-  offset: number;
-  limit: number;
-  hasMore: boolean;
-  onPageChange: (nextOffset: number) => void;
+  offset?: number;
+  limit?: number;
+  hasMore?: boolean;
+  onPageChange?: (nextOffset: number) => void;
   onRowClick?: (row: T) => void;
+  dense?: boolean;
 }
 
 export function DataTable<T extends { id: string }>({
   rows,
   columns,
-  offset,
-  limit,
-  hasMore,
+  offset = 0,
+  limit = rows.length || 25,
+  hasMore = false,
   onPageChange,
   onRowClick,
+  dense = false,
 }: DataTableProps<T>) {
+  const rowHeight = dense ? "h-[36px]" : "h-[42px]";
+  const showPagination = onPageChange !== undefined && (offset > 0 || hasMore);
+  const start = rows.length === 0 ? 0 : offset + 1;
+  const end = offset + rows.length;
+
   return (
     <div className="flex flex-col gap-3">
-      <div className="hidden overflow-x-auto rounded-[6px] border border-line bg-surface md:block">
+      <div className="hidden overflow-x-auto rounded-[8px] border border-line bg-surface md:block">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="h-[40px] border-b border-line bg-canvas text-xs font-medium text-muted">
+            <tr className="h-[36px] border-b border-line bg-subtle/70 text-[11px] font-semibold tracking-wider text-muted uppercase">
               {columns.map((col) => (
                 <th
                   key={col.key}
                   scope="col"
-                  className={`px-3 ${col.align === "right" ? "text-right" : "text-left"}`}
+                  className={`px-3.5 whitespace-nowrap ${col.widthClass ?? ""} ${col.align === "right" ? "text-right" : "text-left"}`}
                 >
                   {col.header}
                 </th>
@@ -61,12 +70,14 @@ export function DataTable<T extends { id: string }>({
                       }
                     : undefined
                 }
-                className={`h-[40px] border-b border-line last:border-b-0 ${onRowClick ? "cursor-pointer hover:bg-canvas" : ""}`}
+                className={`${rowHeight} border-b border-line transition-colors duration-100 last:border-b-0 ${
+                  onRowClick ? "cursor-pointer hover:bg-accent-soft/50" : "hover:bg-subtle/45"
+                }`}
               >
                 {columns.map((col) => (
                   <td
                     key={col.key}
-                    className={`px-3 ${col.align === "right" ? "text-right tabular-nums" : "text-left"}`}
+                    className={`px-3.5 ${col.align === "right" ? "text-right tabular-nums" : "text-left"}`}
                   >
                     {col.render(row)}
                   </td>
@@ -82,13 +93,13 @@ export function DataTable<T extends { id: string }>({
           <div
             key={row.id}
             onClick={onRowClick ? () => onRowClick(row) : undefined}
-            className="rounded-[6px] border border-line bg-surface p-3"
+            className={`rounded-[8px] border border-line bg-surface p-3.5 ${onRowClick ? "cursor-pointer active:bg-subtle" : ""}`}
           >
             <dl className="flex flex-col gap-1.5">
               {columns.map((col) => (
-                <div key={col.key} className="flex items-center justify-between gap-2 text-sm">
-                  <dt className="text-xs text-muted">{col.header}</dt>
-                  <dd className={col.align === "right" ? "text-right tabular-nums" : "text-right"}>
+                <div key={col.key} className="flex items-start justify-between gap-3 text-sm">
+                  <dt className="shrink-0 text-xs text-muted">{col.header}</dt>
+                  <dd className={`min-w-0 text-right ${col.align === "right" ? "tabular-nums" : ""}`}>
                     {col.render(row)}
                   </dd>
                 </div>
@@ -98,27 +109,34 @@ export function DataTable<T extends { id: string }>({
         ))}
       </div>
 
-      <div className="flex items-center justify-between text-xs text-muted">
-        <span className="tabular-nums">
-          Showing {rows.length === 0 ? 0 : offset + 1}–{offset + rows.length}
-        </span>
-        <div className="flex gap-2">
-          <Button
-            variant="secondary"
-            disabled={offset === 0}
-            onClick={() => onPageChange(Math.max(0, offset - limit))}
-          >
-            Previous
-          </Button>
-          <Button
-            variant="secondary"
-            disabled={!hasMore}
-            onClick={() => onPageChange(offset + limit)}
-          >
-            Next
-          </Button>
+      {showPagination ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+          <span className="tabular-nums">
+            Showing {start}–{end}
+            {hasMore ? "+" : ""}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={offset === 0}
+              onClick={() => onPageChange(Math.max(0, offset - limit))}
+            >
+              <IconChevronLeft className="h-3.5 w-3.5" />
+              Previous
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={!hasMore}
+              onClick={() => onPageChange(offset + limit)}
+            >
+              Next
+              <IconChevronRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
         </div>
-      </div>
+      ) : null}
     </div>
   );
 }

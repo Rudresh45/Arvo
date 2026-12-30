@@ -1,7 +1,8 @@
-// layout.tsx - Root Next.js layout configuring Inter, Noto Sans Kannada, and light theme styling.
+// layout.tsx - Root Next.js layout configuring Inter, Noto Sans Kannada, and toast provider.
 import type { Metadata } from "next";
 import { Inter, Noto_Sans_Kannada } from "next/font/google";
 import type { ReactNode } from "react";
+import { ToastProvider } from "@/components/feedback/Toast";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -15,7 +16,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${notoKannada.variable}`}>
-      <body className="min-h-screen bg-canvas text-ink antialiased">{children}</body>
+      <body className="min-h-screen bg-canvas text-ink antialiased">
+        <ToastProvider>{children}</ToastProvider>
+      </body>
     </html>
   );
 }

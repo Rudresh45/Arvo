@@ -1,7 +1,7 @@
-// ConfirmDialog.tsx - Confirms consequential ERP actions with explicit record, amount, and warning copy.
+// ConfirmDialog.tsx - Confirms consequential ERP actions with explicit state and warning details.
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 
 interface ConfirmDialogProps {
@@ -11,6 +11,7 @@ interface ConfirmDialogProps {
   confirmLabel: string;
   destructive?: boolean;
   busy?: boolean;
+  children?: ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -22,6 +23,7 @@ export function ConfirmDialog({
   confirmLabel,
   destructive = false,
   busy = false,
+  children,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -30,13 +32,13 @@ export function ConfirmDialog({
       return;
     }
     function handleKey(event: KeyboardEvent) {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !busy) {
         onCancel();
       }
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [open, onCancel]);
+  }, [open, busy, onCancel]);
 
   if (!open) {
     return null;
@@ -47,14 +49,15 @@ export function ConfirmDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+      className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4"
     >
-      <div className="w-full max-w-md rounded-[6px] border border-line bg-surface p-6 shadow-lg">
+      <div className="animate-slide-up w-full max-w-md rounded-[8px] border border-line bg-surface p-5 shadow-lg">
         <h2 id="confirm-dialog-title" className="text-base font-semibold text-ink">
           {title}
         </h2>
         <p className="mt-2 text-sm text-muted">{description}</p>
-        <div className="mt-6 flex justify-end gap-2">
+        {children ? <div className="mt-4">{children}</div> : null}
+        <div className="mt-5 flex justify-end gap-2">
           <Button variant="secondary" onClick={onCancel} disabled={busy}>
             Cancel
           </Button>

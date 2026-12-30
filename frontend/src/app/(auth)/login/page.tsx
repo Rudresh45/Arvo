@@ -1,11 +1,14 @@
-// page.tsx - Provides dual-mode owner email and staff username cookie-session sign-in.
+// page.tsx - Redesigned dual-mode owner email and staff username cookie-session sign-in screen.
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { FormField } from "@/components/forms/FormField";
 import { ErrorBanner } from "@/components/feedback/Feedback";
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Controls";
+import { IconEye, IconEyeOff, IconLock, IconShield } from "@/components/ui/Icons";
 import { ApiError, apiRequest, clearCsrfToken, fieldErrorText, toApiError } from "@/lib/api/client";
 import type { OrganizationOption } from "@/lib/api/types";
 
@@ -24,6 +27,7 @@ export default function LoginPage() {
   const [organizationSlug, setOrganizationSlug] = useState("");
   const [staffUsername, setStaffUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
 
@@ -69,90 +73,178 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-canvas px-4 py-12">
-      <div className="w-full max-w-sm rounded-[6px] border border-line bg-surface p-6">
-        <h1 className="text-[22px] font-semibold text-ink">Sign in to Arvo ERP</h1>
-        <p className="mt-1 text-sm text-muted">Use your owner email or organization staff account.</p>
-
-        <div role="tablist" aria-label="Sign-in method" className="mt-5 grid grid-cols-2 gap-1 rounded-[6px] border border-line bg-canvas p-1">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "email"}
-            onClick={() => setMode("email")}
-            className={`min-h-[36px] rounded-[6px] text-sm font-medium ${mode === "email" ? "bg-surface text-ink border border-line" : "text-muted"}`}
-          >
-            Owner email
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "staff"}
-            onClick={() => setMode("staff")}
-            className={`min-h-[36px] rounded-[6px] text-sm font-medium ${mode === "staff" ? "bg-surface text-ink border border-line" : "text-muted"}`}
-          >
-            Staff login
-          </button>
+    <main className="grid min-h-screen grid-cols-1 bg-canvas lg:grid-cols-12">
+      <aside className="hidden flex-col justify-between bg-accent p-10 text-surface lg:col-span-5 lg:flex xl:p-14">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-surface/25 bg-surface/10 text-sm font-bold">
+            A
+          </span>
+          <span className="text-base font-semibold tracking-tight">Arvo ERP</span>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4">
-          {mode === "email" ? (
-            <FormField id="email" label="Email" error={fieldErrorText(error, "email")} required>
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="min-h-[44px] md:min-h-[36px] rounded-[6px] border border-control bg-surface px-3 text-ink"
-              />
-            </FormField>
-          ) : (
-            <>
-              <FormField id="org-slug" label="Organization slug" error={fieldErrorText(error, "organization_slug")} required>
-                <input
-                  id="org-slug"
-                  type="text"
-                  required
-                  value={organizationSlug}
-                  onChange={(e) => setOrganizationSlug(e.target.value)}
-                  className="min-h-[44px] md:min-h-[36px] rounded-[6px] border border-control bg-surface px-3 text-ink"
-                />
+        <div className="max-w-md">
+          <h2 className="text-2xl font-semibold leading-snug tracking-tight">
+            Operations, stock, and accounting built for multi-branch distribution.
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-surface/80">
+            Role-scoped access, auditable approvals, and real-time tenant isolation across warehouses, sales orders, procurement, and finance.
+          </p>
+          <div className="mt-8 grid grid-cols-2 gap-4 border-t border-surface/20 pt-6 text-xs text-surface/85">
+            <div className="flex items-start gap-2">
+              <IconShield className="mt-0.5 h-4 w-4 text-surface/90" />
+              <span>PostgreSQL row-level tenant isolation</span>
+            </div>
+            <div className="flex items-start gap-2">
+              <IconLock className="mt-0.5 h-4 w-4 text-surface/90" />
+              <span>CSRF-protected HttpOnly cookie sessions</span>
+            </div>
+          </div>
+        </div>
+
+        <p className="text-xs text-surface/65">Arvo ERP — Distribution & Wholesale Edition</p>
+      </aside>
+
+      <section className="flex flex-col items-center justify-center px-4 py-10 sm:px-8 lg:col-span-7">
+        <div className="w-full max-w-[400px]">
+          <div className="mb-6 flex items-center gap-2 lg:hidden">
+            <span className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-accent text-xs font-bold text-surface">
+              A
+            </span>
+            <span className="text-base font-semibold text-ink">Arvo ERP</span>
+          </div>
+
+          <div className="rounded-[8px] border border-line bg-surface p-6 sm:p-7">
+            <h1 className="text-[20px] font-semibold tracking-tight text-ink">Sign in to your workspace</h1>
+            <p className="mt-1 text-sm text-muted">Choose owner email or organization staff credentials.</p>
+
+            <div
+              role="tablist"
+              aria-label="Sign-in method"
+              className="mt-5 grid grid-cols-2 gap-1 rounded-[6px] border border-line bg-subtle p-1"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "email"}
+                onClick={() => {
+                  setMode("email");
+                  setError(null);
+                }}
+                className={`min-h-[34px] rounded-[5px] text-xs font-medium transition-colors duration-150 ${
+                  mode === "email" ? "border border-line bg-surface text-ink shadow-xs" : "text-muted hover:text-ink"
+                }`}
+              >
+                Owner email
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "staff"}
+                onClick={() => {
+                  setMode("staff");
+                  setError(null);
+                }}
+                className={`min-h-[34px] rounded-[5px] text-xs font-medium transition-colors duration-150 ${
+                  mode === "staff" ? "border border-line bg-surface text-ink shadow-xs" : "text-muted hover:text-ink"
+                }`}
+              >
+                Staff login
+              </button>
+            </div>
+
+            <form onSubmit={(e) => void handleSubmit(e)} className="mt-5 flex flex-col gap-4">
+              {mode === "email" ? (
+                <FormField id="email" label="Work email" error={fieldErrorText(error, "email")} required>
+                  <Input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="name@company.com"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </FormField>
+              ) : (
+                <>
+                  <FormField
+                    id="org-slug"
+                    label="Organization slug"
+                    error={fieldErrorText(error, "organization_slug")}
+                    required
+                  >
+                    <Input
+                      id="org-slug"
+                      type="text"
+                      placeholder="demo-distributors"
+                      required
+                      value={organizationSlug}
+                      onChange={(e) => setOrganizationSlug(e.target.value)}
+                    />
+                  </FormField>
+                  <FormField
+                    id="staff-user"
+                    label="Staff username"
+                    error={fieldErrorText(error, "staff_username")}
+                    required
+                  >
+                    <Input
+                      id="staff-user"
+                      type="text"
+                      autoComplete="username"
+                      placeholder="demo.owner"
+                      required
+                      value={staffUsername}
+                      onChange={(e) => setStaffUsername(e.target.value)}
+                    />
+                  </FormField>
+                </>
+              )}
+
+              <FormField id="password" label="Password" error={fieldErrorText(error, "password")} required>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-muted hover:text-ink"
+                  >
+                    {showPassword ? <IconEyeOff className="h-4 w-4" /> : <IconEye className="h-4 w-4" />}
+                  </button>
+                </div>
               </FormField>
-              <FormField id="staff-user" label="Staff username" error={fieldErrorText(error, "staff_username")} required>
-                <input
-                  id="staff-user"
-                  type="text"
-                  autoComplete="username"
-                  required
-                  value={staffUsername}
-                  onChange={(e) => setStaffUsername(e.target.value)}
-                  className="min-h-[44px] md:min-h-[36px] rounded-[6px] border border-control bg-surface px-3 text-ink"
-                />
-              </FormField>
-            </>
-          )}
 
-          <FormField id="password" label="Password" error={fieldErrorText(error, "password")} required>
-            <input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="min-h-[44px] md:min-h-[36px] rounded-[6px] border border-control bg-surface px-3 text-ink"
-            />
-          </FormField>
+              <div className="flex justify-end">
+                <Link href="/forgot-password" className="text-xs font-medium text-accent hover:underline">
+                  Forgot password?
+                </Link>
+              </div>
 
-          {error ? <ErrorBanner error={error} /> : null}
+              {error ? <ErrorBanner error={error} /> : null}
 
-          <Button type="submit" variant="primary" busy={busy} className="w-full">
-            {busy ? "Signing in..." : "Sign in"}
-          </Button>
-        </form>
-      </div>
+              <Button type="submit" variant="primary" busy={busy} className="w-full">
+                {busy ? "Signing in..." : "Sign in"}
+              </Button>
+            </form>
+
+            <div className="mt-5 border-t border-line pt-4 text-center text-xs text-muted">
+              New to Arvo?{" "}
+              <Link href="/signup" className="font-medium text-accent hover:underline">
+                Create an account
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
