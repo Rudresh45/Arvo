@@ -8,6 +8,9 @@ from common.api.errors import PermissionDeniedError
 
 
 class CsrfEnforcingSessionAuthentication(SessionAuthentication):
+    def authenticate_header(self, request: Request) -> str:
+        return 'Session realm="api"'
+
     def enforce_csrf(self, request: Request) -> None:
         try:
             super().enforce_csrf(request)

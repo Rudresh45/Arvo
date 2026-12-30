@@ -16,7 +16,7 @@ from rest_framework.views import APIView
 
 from apps.access.models import RolePermission, RoleScopeType, UserRole
 from apps.access.services import GrantSnapshot, has_scoped_permission, record_audit_event
-from apps.tenancy.models import Membership, MembershipStatus, Warehouse
+from apps.tenancy.models import Membership, MembershipStatus, OrganizationStatus, Warehouse
 from common.api.errors import (
     ConflictError,
     NotFoundError,
@@ -93,8 +93,10 @@ def filter_queryset_by_location_grants(
     *,
     branch_field: str | None = None,
     warehouse_field: str | None = None,
+    warehouse_fields: tuple[str, ...] = (),
 ) -> Any:
-    if permission_code is None or (branch_field is None and warehouse_field is None):
+    wh_fields = tuple(dict.fromkeys(([warehouse_field] if warehouse_field else []) + list(warehouse_fields)))
+    if permission_code is None or (branch_field is None and not wh_fields):
         return qs
     has_org, branch_ids, warehouse_ids = _matching_scope_sets(ctx.grants, permission_code)
     if has_org:
@@ -102,12 +104,17 @@ def filter_queryset_by_location_grants(
     q = Q()
     if branch_field and branch_ids:
         q |= Q(**{f"{branch_field}__in": branch_ids})
-    if warehouse_field and warehouse_ids:
-        q |= Q(**{f"{warehouse_field}__in": warehouse_ids})
-    if warehouse_field and branch_ids and not branch_field:
-        q |= Q(**{f"{warehouse_field}__in": Warehouse.objects.filter(
-            organization_id=ctx.organization_id, branch_id__in=branch_ids
-        ).values_list("id", flat=True)})
+    for wf in wh_fields:
+        if warehouse_ids:
+            q |= Q(**{f"{wf}__in": warehouse_ids})
+        if branch_ids and not branch_field:
+            q |= Q(
+                **{
+                    f"{wf}__in": Warehouse.objects.filter(
+                        organization_id=ctx.organization_id, branch_id__in=branch_ids
+                    ).values_list("id", flat=True)
+                }
+            )
     if not q:
         return qs.none()
     return qs.filter(q)
@@ -124,6 +131,27 @@ def _as_uuid(value: Any) -> UUID | None:
         return UUID(str(value))
     except ValueError:
         return None
+
+
+def _resolve_scope_path(source: Any, field_path: str | None, *, allow_id: bool = False) -> UUID | None:
+    if not field_path:
+        return None
+    if field_path == "id":
+        return _as_uuid(getattr(source, "pk", None)) if allow_id else None
+    parts = field_path.split("__")
+    cur = source
+    for part in parts[:-1]:
+        if cur is None:
+            return None
+        cur = cur.get(part) if isinstance(cur, dict) else getattr(cur, part, None)
+    if cur is None:
+        return None
+    last = parts[-1]
+    if isinstance(cur, dict):
+        return _as_uuid(cur.get(last))
+    if hasattr(cur, f"{last}_id"):
+        return _as_uuid(getattr(cur, f"{last}_id"))
+    return _as_uuid(getattr(cur, last, None))
 
 
 def _warehouse_branch_id(org_id: UUID, warehouse_id: UUID | None) -> UUID | None:
@@ -189,6 +217,7 @@ def tenant_request_scope(
                 organization_id=org_id,
                 user_id=request.user.pk,
                 status=MembershipStatus.ACTIVE,
+                organization__status__in=(OrganizationStatus.TRIAL, OrganizationStatus.ACTIVE),
             )
             .only("id")
             .first()
@@ -272,6 +301,7 @@ class TenantReadOnlyListView(APIView):
     ordering: tuple[str, ...] = ("-created_at", "id")
     scope_branch_field: str | None = None
     scope_warehouse_field: str | None = None
+    scope_warehouse_fields: tuple[str, ...] = ()
 
     def get_queryset(self, ctx: TenantContext) -> Any:
         qs = self.model.objects.filter(organization_id=ctx.organization_id).order_by(*self.ordering)
@@ -281,10 +311,11 @@ class TenantReadOnlyListView(APIView):
             self.read_permission,
             branch_field=self.scope_branch_field,
             warehouse_field=self.scope_warehouse_field,
+            warehouse_fields=self.scope_warehouse_fields,
         )
 
     def get(self, request: Request) -> Response:
-        allow_loc = bool(self.scope_branch_field or self.scope_warehouse_field)
+        allow_loc = bool(self.scope_branch_field or self.scope_warehouse_field or self.scope_warehouse_fields)
         with tenant_request_scope(
             request, permission_code=self.read_permission, allow_location_scoped=allow_loc
         ) as ctx:
@@ -298,21 +329,28 @@ class TenantListCreateView(TenantReadOnlyListView):
     def perform_create(self, serializer: serializers.Serializer, ctx: TenantContext) -> Any:
         return serializer.save(organization_id=ctx.organization_id)
 
-    def _extract_scope_ids(self, validated_data: dict[str, Any]) -> tuple[UUID | None, UUID | None]:
-        branch_id = _as_uuid(validated_data.get(self.scope_branch_field)) if self.scope_branch_field else None
-        if self.scope_branch_field == "id":
-            branch_id = None
-        warehouse_id = (
-            _as_uuid(validated_data.get(self.scope_warehouse_field)) if self.scope_warehouse_field else None
+    def _extract_scope_targets(
+        self, validated_data: dict[str, Any]
+    ) -> tuple[UUID | None, list[UUID]]:
+        branch_id = _resolve_scope_path(validated_data, self.scope_branch_field)
+        wh_paths = tuple(
+            dict.fromkeys(
+                ([self.scope_warehouse_field] if self.scope_warehouse_field else [])
+                + list(self.scope_warehouse_fields)
+            )
         )
-        if self.scope_warehouse_field == "id":
-            warehouse_id = None
-        return branch_id, warehouse_id
+        warehouse_ids = [
+            wh_id
+            for wh_id in (_resolve_scope_path(validated_data, path) for path in wh_paths)
+            if wh_id is not None
+        ]
+        return branch_id, warehouse_ids
 
     def post(self, request: Request) -> Response:
         allow_loc = bool(
             (self.scope_branch_field and self.scope_branch_field != "id")
             or (self.scope_warehouse_field and self.scope_warehouse_field != "id")
+            or self.scope_warehouse_fields
         )
         with tenant_request_scope(
             request, permission_code=self.write_permission, allow_location_scoped=allow_loc
@@ -320,10 +358,14 @@ class TenantListCreateView(TenantReadOnlyListView):
             serializer = self.serializer_class(data=request.data)
             serializer.is_valid(raise_exception=True)
             if allow_loc:
-                branch_id, warehouse_id = self._extract_scope_ids(serializer.validated_data)
-                _assert_scoped_permission(
-                    ctx, self.write_permission, branch_id=branch_id, warehouse_id=warehouse_id
-                )
+                branch_id, warehouse_ids = self._extract_scope_targets(serializer.validated_data)
+                if warehouse_ids:
+                    for wh_id in warehouse_ids:
+                        _assert_scoped_permission(
+                            ctx, self.write_permission, branch_id=branch_id, warehouse_id=wh_id
+                        )
+                else:
+                    _assert_scoped_permission(ctx, self.write_permission, branch_id=branch_id)
             try:
                 instance = self.perform_create(serializer, ctx)
             except IntegrityError as exc:
@@ -348,8 +390,10 @@ class TenantDetailView(APIView):
     read_permission: str | None = None
     write_permission: str | None = None
     allow_update: bool = True
+    editable_statuses: tuple[str, ...] | None = None
     scope_branch_field: str | None = None
     scope_warehouse_field: str | None = None
+    scope_warehouse_fields: tuple[str, ...] = ()
 
     def get_object(self, ctx: TenantContext, pk: UUID, *, for_update: bool = False) -> Any:
         qs = self.model.objects.filter(organization_id=ctx.organization_id, pk=pk)
@@ -360,45 +404,75 @@ class TenantDetailView(APIView):
             raise NotFoundError()
         return obj
 
-    def _object_scope_ids(self, obj: Any) -> tuple[UUID | None, UUID | None]:
-        branch_id = None
-        warehouse_id = None
-        if self.scope_branch_field:
-            attr = "pk" if self.scope_branch_field == "id" else f"{self.scope_branch_field}_id"
-            branch_id = _as_uuid(getattr(obj, attr, None))
-        if self.scope_warehouse_field:
-            attr = "pk" if self.scope_warehouse_field == "id" else f"{self.scope_warehouse_field}_id"
-            warehouse_id = _as_uuid(getattr(obj, attr, None))
-        return branch_id, warehouse_id
+    def _object_scope_targets(self, obj: Any) -> tuple[UUID | None, list[UUID]]:
+        branch_id = _resolve_scope_path(obj, self.scope_branch_field, allow_id=True)
+        wh_paths = tuple(
+            dict.fromkeys(
+                ([self.scope_warehouse_field] if self.scope_warehouse_field else [])
+                + list(self.scope_warehouse_fields)
+            )
+        )
+        warehouse_ids = [
+            wh_id
+            for wh_id in (_resolve_scope_path(obj, path, allow_id=True) for path in wh_paths)
+            if wh_id is not None
+        ]
+        return branch_id, warehouse_ids
+
+    def _assert_object_scope(
+        self, ctx: TenantContext, permission_code: str | None, obj: Any, *, require_all_warehouses: bool
+    ) -> None:
+        branch_id, warehouse_ids = self._object_scope_targets(obj)
+        if not warehouse_ids:
+            _assert_scoped_permission(ctx, permission_code, branch_id=branch_id)
+            return
+        if require_all_warehouses:
+            for wh_id in warehouse_ids:
+                _assert_scoped_permission(ctx, permission_code, branch_id=branch_id, warehouse_id=wh_id)
+            return
+        for wh_id in warehouse_ids:
+            try:
+                _assert_scoped_permission(ctx, permission_code, branch_id=branch_id, warehouse_id=wh_id)
+                return
+            except PermissionDeniedError:
+                continue
+        raise PermissionDeniedError(
+            f"Missing required permission: {permission_code}.",
+            error_code="permission_denied",
+        )
 
     def get(self, request: Request, pk: UUID) -> Response:
-        allow_loc = bool(self.scope_branch_field or self.scope_warehouse_field)
+        allow_loc = bool(self.scope_branch_field or self.scope_warehouse_field or self.scope_warehouse_fields)
         with tenant_request_scope(
             request, permission_code=self.read_permission, allow_location_scoped=allow_loc
         ) as ctx:
             obj = self.get_object(ctx, pk)
             if allow_loc:
-                branch_id, warehouse_id = self._object_scope_ids(obj)
-                _assert_scoped_permission(
-                    ctx, self.read_permission, branch_id=branch_id, warehouse_id=warehouse_id
-                )
+                self._assert_object_scope(ctx, self.read_permission, obj, require_all_warehouses=False)
             return Response(self.serializer_class(obj).data, status=status.HTTP_200_OK)
 
     def patch(self, request: Request, pk: UUID) -> Response:
         if not self.allow_update:
             raise PermissionDeniedError("Updates are not allowed on this resource.")
-        allow_loc = bool(self.scope_branch_field or self.scope_warehouse_field)
+        allow_loc = bool(self.scope_branch_field or self.scope_warehouse_field or self.scope_warehouse_fields)
         with tenant_request_scope(
             request, permission_code=self.write_permission, allow_location_scoped=allow_loc
         ) as ctx:
             obj = self.get_object(ctx, pk, for_update=True)
             if allow_loc:
-                branch_id, warehouse_id = self._object_scope_ids(obj)
-                _assert_scoped_permission(
-                    ctx, self.write_permission, branch_id=branch_id, warehouse_id=warehouse_id
+                self._assert_object_scope(ctx, self.write_permission, obj, require_all_warehouses=True)
+            if self.editable_statuses is not None and getattr(obj, "status", None) not in self.editable_statuses:
+                raise ConflictError(
+                    f"Record cannot be edited in status {getattr(obj, 'status', '')}.",
+                    error_code="invalid_document_state",
                 )
             has_version = hasattr(obj, "version")
-            if has_version and "version" in request.data:
+            if has_version:
+                if "version" not in request.data or request.data.get("version") in (None, ""):
+                    raise ValidationAppError(
+                        "version is required for updates.",
+                        field_errors={"version": ["This field is required."]},
+                    )
                 try:
                     expected_version = int(request.data["version"])
                 except (TypeError, ValueError) as exc:
@@ -411,20 +485,29 @@ class TenantDetailView(APIView):
             serializer = self.serializer_class(obj, data=request.data, partial=True)
             serializer.is_valid(raise_exception=True)
             if allow_loc:
-                new_branch = (
-                    _as_uuid(serializer.validated_data[self.scope_branch_field])
-                    if self.scope_branch_field and self.scope_branch_field != "id" and self.scope_branch_field in serializer.validated_data
-                    else None
-                )
-                new_wh = (
-                    _as_uuid(serializer.validated_data[self.scope_warehouse_field])
-                    if self.scope_warehouse_field and self.scope_warehouse_field != "id" and self.scope_warehouse_field in serializer.validated_data
-                    else None
-                )
-                if new_branch is not None or new_wh is not None:
-                    _assert_scoped_permission(
-                        ctx, self.write_permission, branch_id=new_branch, warehouse_id=new_wh
+                new_branch = _resolve_scope_path(serializer.validated_data, self.scope_branch_field)
+                wh_paths = tuple(
+                    dict.fromkeys(
+                        ([self.scope_warehouse_field] if self.scope_warehouse_field else [])
+                        + list(self.scope_warehouse_fields)
                     )
+                )
+                new_whs = [
+                    wh_id
+                    for wh_id in (_resolve_scope_path(serializer.validated_data, p) for p in wh_paths)
+                    if wh_id is not None
+                ]
+                if new_branch is not None or new_whs:
+                    cur_branch, cur_whs = self._object_scope_targets(obj)
+                    target_branch = new_branch if new_branch is not None else cur_branch
+                    target_whs = new_whs or cur_whs
+                    if target_whs:
+                        for wh_id in target_whs:
+                            _assert_scoped_permission(
+                                ctx, self.write_permission, branch_id=target_branch, warehouse_id=wh_id
+                            )
+                    else:
+                        _assert_scoped_permission(ctx, self.write_permission, branch_id=target_branch)
             try:
                 if has_version:
                     serializer.save(version=obj.version + 1)

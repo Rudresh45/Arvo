@@ -4,6 +4,7 @@ from uuid import UUID
 
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
+from drf_spectacular.utils import extend_schema
 from rest_framework import permissions, serializers, status
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -11,7 +12,12 @@ from rest_framework.views import APIView
 
 from apps.access.services import record_audit_event
 from apps.workflow.models import ApprovalDecision, ApprovalRequest, WorkflowDefinition
-from common.api.errors import ConflictError, NotFoundError, PermissionDeniedError
+from common.api.errors import (
+    ConflictError,
+    ErrorEnvelopeSerializer,
+    NotFoundError,
+    PermissionDeniedError,
+)
 from common.api.tenant_views import TenantContext, TenantListCreateView, tenant_request_scope
 
 
@@ -75,6 +81,14 @@ class ApprovalRequestListCreateView(TenantListCreateView):
 class DecideApprovalRequestView(APIView):
     permission_classes = (permissions.IsAuthenticated,)
 
+    @extend_schema(
+        request=ApprovalDecisionInputSerializer,
+        responses={
+            201: ApprovalDecisionSerializer,
+            403: ErrorEnvelopeSerializer,
+            409: ErrorEnvelopeSerializer,
+        },
+    )
     def post(self, request: Request, pk: UUID) -> Response:
         with tenant_request_scope(request, permission_code="workflow.approval.decide") as ctx:
             serializer = ApprovalDecisionInputSerializer(data=request.data)

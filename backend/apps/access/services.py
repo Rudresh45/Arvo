@@ -24,24 +24,31 @@ def has_scoped_permission(
     warehouse_id: UUID | None = None,
     warehouse_branch_id: UUID | None = None,
 ) -> bool:
+    need_branch = branch_id is not None
+    need_wh = warehouse_id is not None
+    branch_ok = not need_branch
+    wh_ok = not need_wh
     for grant in grants:
         if not grant.is_active or permission_code not in grant.permission_codes:
             continue
         if grant.scope_type == RoleScopeType.ORG:
             return True
         if grant.scope_type == RoleScopeType.BRANCH and grant.branch_id is not None:
-            if branch_id is not None and grant.branch_id == branch_id:
-                return True
-            if warehouse_branch_id is not None and grant.branch_id == warehouse_branch_id:
+            if need_branch and grant.branch_id == branch_id:
+                branch_ok = True
+            if need_wh and warehouse_branch_id is not None and grant.branch_id == warehouse_branch_id:
+                wh_ok = True
+            if branch_ok and wh_ok:
                 return True
         if (
             grant.scope_type == RoleScopeType.WAREHOUSE
             and grant.warehouse_id is not None
-            and warehouse_id is not None
+            and need_wh
             and grant.warehouse_id == warehouse_id
+            and (not need_branch or (warehouse_branch_id is not None and warehouse_branch_id == branch_id))
         ):
             return True
-    return False
+    return (need_branch or need_wh) and branch_ok and wh_ok
 
 
 def record_audit_event(

@@ -1,13 +1,8 @@
 # api.py - Exposes tenant-scoped branch, warehouse, and membership REST endpoints.
-import hashlib
-import secrets
-from typing import Any
-
 from rest_framework import serializers
 
 from apps.tenancy.models import Branch, Invitation, Membership, Warehouse
 from common.api.tenant_views import (
-    TenantContext,
     TenantDetailView,
     TenantListCreateView,
     TenantReadOnlyListView,
@@ -93,20 +88,10 @@ class InvitationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Invitation
         fields = ("id", "email", "staff_username", "invited_by", "expires_at", "consumed_at", "status", "created_at")
-        read_only_fields = ("id", "invited_by", "consumed_at", "status", "created_at")
+        read_only_fields = fields
 
 
-class InvitationListCreateView(TenantListCreateView):
+class InvitationListView(TenantReadOnlyListView):
     model = Invitation
     serializer_class = InvitationSerializer
     read_permission = "tenancy.invitation.read"
-    write_permission = "tenancy.invitation.manage"
-
-    def perform_create(self, serializer: serializers.Serializer, ctx: TenantContext) -> Any:
-        raw_token = secrets.token_urlsafe(32)
-        digest = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
-        return serializer.save(
-            organization_id=ctx.organization_id,
-            invited_by_id=ctx.membership_id,
-            token_digest=digest,
-        )

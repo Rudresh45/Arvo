@@ -3,6 +3,7 @@ from typing import Any
 
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
+from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import permissions, serializers, status
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -257,6 +258,19 @@ class ImportBatchListView(TenantReadOnlyListView):
 class ImportCsvPreviewView(APIView):
     permission_classes = (permissions.IsAuthenticated,)
 
+    @extend_schema(
+        request=CsvPreviewSerializer,
+        responses={
+            201: inline_serializer(
+                name="CsvPreviewResponse",
+                fields={
+                    "batch": ImportBatchSerializer(),
+                    "valid_row_count": serializers.IntegerField(),
+                    "errors": serializers.ListField(child=serializers.DictField()),
+                },
+            )
+        },
+    )
     def post(self, request: Request) -> Response:
         with tenant_request_scope(request, permission_code="masters.import") as ctx:
             serializer = CsvPreviewSerializer(data=request.data)

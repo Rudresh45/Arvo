@@ -13,6 +13,7 @@ from apps.inventory.models import (
     StockTransfer,
     StockTransferItem,
 )
+from common.api.doc_lines import lock_draft_parent
 from common.api.tenant_views import (
     TenantContext,
     TenantDetailView,
@@ -128,6 +129,7 @@ class StockCountDetailView(TenantDetailView):
     serializer_class = StockCountSerializer
     read_permission = "inventory.count.read"
     write_permission = "inventory.count.manage"
+    editable_statuses = ("DRAFT",)
     scope_warehouse_field = "warehouse"
 
 
@@ -136,6 +138,7 @@ class StockTransferListCreateView(TenantListCreateView):
     serializer_class = StockTransferSerializer
     read_permission = "inventory.transfer.read"
     write_permission = "inventory.transfer.manage"
+    scope_warehouse_fields = ("from_warehouse", "to_warehouse")
 
     def perform_create(self, serializer: serializers.Serializer, ctx: TenantContext) -> Any:
         return serializer.save(organization_id=ctx.organization_id, requested_by_id=ctx.membership_id)
@@ -146,6 +149,8 @@ class StockTransferDetailView(TenantDetailView):
     serializer_class = StockTransferSerializer
     read_permission = "inventory.transfer.read"
     write_permission = "inventory.transfer.manage"
+    editable_statuses = ("DRAFT",)
+    scope_warehouse_fields = ("from_warehouse", "to_warehouse")
 
 
 class StockAdjustmentListCreateView(TenantListCreateView):
@@ -161,6 +166,7 @@ class StockAdjustmentDetailView(TenantDetailView):
     serializer_class = StockAdjustmentSerializer
     read_permission = "inventory.adjustment.read"
     write_permission = "inventory.adjustment.manage"
+    editable_statuses = ("DRAFT",)
     scope_warehouse_field = "warehouse"
 
 
@@ -190,6 +196,16 @@ class StockCountItemListCreateView(TenantListCreateView):
     serializer_class = StockCountItemSerializer
     read_permission = "inventory.count.read"
     write_permission = "inventory.count.manage"
+    scope_warehouse_field = "count__warehouse"
+
+    def perform_create(self, serializer: serializers.Serializer, ctx: TenantContext) -> Any:
+        lock_draft_parent(
+            StockCount,
+            organization_id=ctx.organization_id,
+            parent_id=serializer.validated_data["count"].id,
+            label="stock count",
+        )
+        return serializer.save(organization_id=ctx.organization_id)
 
 
 class StockTransferItemListCreateView(TenantListCreateView):
@@ -197,6 +213,16 @@ class StockTransferItemListCreateView(TenantListCreateView):
     serializer_class = StockTransferItemSerializer
     read_permission = "inventory.transfer.read"
     write_permission = "inventory.transfer.manage"
+    scope_warehouse_fields = ("transfer__from_warehouse", "transfer__to_warehouse")
+
+    def perform_create(self, serializer: serializers.Serializer, ctx: TenantContext) -> Any:
+        lock_draft_parent(
+            StockTransfer,
+            organization_id=ctx.organization_id,
+            parent_id=serializer.validated_data["transfer"].id,
+            label="stock transfer",
+        )
+        return serializer.save(organization_id=ctx.organization_id)
 
 
 class StockAdjustmentItemListCreateView(TenantListCreateView):
@@ -204,3 +230,13 @@ class StockAdjustmentItemListCreateView(TenantListCreateView):
     serializer_class = StockAdjustmentItemSerializer
     read_permission = "inventory.adjustment.read"
     write_permission = "inventory.adjustment.manage"
+    scope_warehouse_field = "adjustment__warehouse"
+
+    def perform_create(self, serializer: serializers.Serializer, ctx: TenantContext) -> Any:
+        lock_draft_parent(
+            StockAdjustment,
+            organization_id=ctx.organization_id,
+            parent_id=serializer.validated_data["adjustment"].id,
+            label="stock adjustment",
+        )
+        return serializer.save(organization_id=ctx.organization_id)

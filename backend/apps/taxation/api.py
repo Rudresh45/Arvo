@@ -1,6 +1,7 @@
 # api.py - Exposes tax configuration metadata and blocks live IRN/EWB submission until M0-007 approval.
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
+from drf_spectacular.utils import extend_schema
 from rest_framework import permissions, serializers
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -15,7 +16,7 @@ from apps.taxation.models import (
     TaxRegistration,
     TaxReportingExport,
 )
-from common.api.errors import ConflictError
+from common.api.errors import ConflictError, ErrorEnvelopeSerializer
 from common.api.tenant_views import (
     TenantListCreateView,
     TenantReadOnlyListView,
@@ -123,6 +124,7 @@ class TaxReportingExportListView(TenantReadOnlyListView):
 class SubmitExternalTaxDocumentView(APIView):
     permission_classes = (permissions.IsAuthenticated,)
 
+    @extend_schema(request=None, responses={409: ErrorEnvelopeSerializer})
     def post(self, request: Request) -> Response:
         with tenant_request_scope(request, permission_code="taxation.submit"):
             raise ConflictError(

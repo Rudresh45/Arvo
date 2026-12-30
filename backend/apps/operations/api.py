@@ -5,6 +5,7 @@ from uuid import UUID
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
+from drf_spectacular.utils import extend_schema
 from rest_framework import permissions, serializers, status
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -76,6 +77,7 @@ class NotificationListView(TenantReadOnlyListView):
 class MarkNotificationReadView(APIView):
     permission_classes = (permissions.IsAuthenticated,)
 
+    @extend_schema(request=None, responses={200: NotificationSerializer})
     def post(self, request: Request, pk: UUID) -> Response:
         with tenant_request_scope(request) as ctx:
             notif = Notification.objects.filter(
