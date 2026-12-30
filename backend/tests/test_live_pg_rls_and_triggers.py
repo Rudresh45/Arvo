@@ -137,11 +137,17 @@ def test_single_parent_check_constraints_present() -> None:
 
 
 def test_platform_audit_immutable_and_bootstrap_policy_scoped() -> None:
+    with psycopg.connect(RUNTIME_DSN) as conn:
+        _assert_isolated_db(conn)
+        with conn.transaction(), conn.cursor() as cur:
+            cur.execute("SELECT COUNT(*) FROM memberships")
+            assert cur.fetchone() == (0,)
+            cur.execute("SELECT set_config('app.bootstrap_lookup', 'on', true)")
+            cur.execute("SELECT COUNT(*) FROM memberships")
+            assert cur.fetchone() == (0,)
     with psycopg.connect(MIGRATOR_DSN) as conn:
         _assert_isolated_db(conn)
         with conn.cursor() as cur:
-            cur.execute("SELECT COUNT(*) FROM memberships")
-            assert cur.fetchone() == (0,)
             cur.execute(
                 """
                 SELECT r.rolcanlogin, r.rolsuper, r.rolbypassrls, p.prosecdef
